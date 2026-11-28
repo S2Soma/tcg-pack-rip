@@ -1,0 +1,47 @@
+# Pack Rip TCG – game mở pack thẻ bài
+
+Chơi online: https://s2soma.github.io/tcg-pack-rip/
+
+Hoặc mở `index.html` bằng trình duyệt (Chrome/Edge/Safari) là chơi được, không cần server.
+Toàn bộ là HTML/CSS/JS thuần: **không thư viện ngoài, không CDN, không gọi mạng** (CSP chặn `connect-src`).
+Dữ liệu lưu trong `localStorage` của trình duyệt (nút ↺ để chơi lại).
+
+## Tính năng
+- **2 bộ sưu tập**: Học Viện Tinh Tú (14 lá) và Neon Ronin (13 lá). Độ hiếm C / U / R / SR (holo) / SEC (full-art vàng).
+- **Pack lẻ & hộp**: mỗi loại pack có cách xếp thẻ cố định
+  - Booster Tinh Tú / Booster Neon: 6 thẻ, thẻ hiếm ở **cuối**
+  - Booster Hoàng Kim: 5 thẻ, thẻ hiếm ở **giữa** (lá 3)
+  - Booster Overdrive: 4 thẻ, chắc chắn SR+ ở lá 2
+  - Hộp = 10–12 pack, đảm bảo ≥1 SR.
+- **Pack & hộp 3D thật (WebGL tự viết)**: pack phồng, có ánh sáng/độ bóng foil, xoay theo chuột; hộp có nắp mở, pack bay ra.
+- **Mở pack**: xé ngang (kéo dọc mép răng cưa trên), xé dọc (kéo mép phải xuống), bóc từ sau lưng (bóc đường dán), hoặc **dùng kéo**: vẽ đường cắt — cắt trong vùng răng cưa thì an toàn, cắt vào thân pack thì **toàn bộ thẻ bị cắt, giá trị = 0**. Có thể bắt đầu kéo từ ngoài pack.
+- Xé xong vỏ pack rơi xuống, lộ bộ thẻ; **vuốt thẻ lên** (hoặc bấm / Space) để xem lá tiếp theo.
+- Tuỳ chọn **đảo thẻ hiếm về cuối** sau khi xé (bật/tắt ở màn mở pack hoặc Kho).
+- Lá hiếm phía dưới phát sáng khi bạn bắt đầu vuốt; lá SR/SEC có hiệu ứng holo và pháo sáng.
+- **Chợ**: đăng bán (đặt giá, có giá mặc định) → NPC ngẫu nhiên ghé trả giá; bạn chốt, từ chối hoặc mặc cả.
+  Đăng trao đổi (nhận mọi đề xuất / theo bộ / theo độ hiếm / đúng lá) → NPC đổi ngay, đề xuất lá khác, bù tiền hoặc đòi kèm thêm lá.
+- Bán nhanh cho cửa hàng 40% giá; vứt thẻ bị cắt. Có tiền thì mua thêm pack.
+
+## Cấu trúc
+```
+index.html          giao diện
+css/style.css       toàn bộ style (thẻ, pack 3D, hiệu ứng)
+js/data.js          dữ liệu: thẻ, độ hiếm, pack, hộp, NPC
+js/covers.js        ảnh bìa pack nhúng sẵn (tự sinh, cho WebGL chạy được từ file://)
+js/core.js          state, lưu game, vẽ thẻ, âm thanh WebAudio
+js/gl.js            bộ dựng hình WebGL: pack phồng, hộp, texture vẽ bằng canvas
+js/opening.js       mở pack 3D (xé/cắt), vuốt thẻ, mở hộp
+js/market.js        chợ, NPC trả giá & trao đổi
+js/ui.js            các màn hình, modal, khởi động
+assets/cards/*.webp ảnh nhân vật (640px)
+art_src/            ảnh gốc từ Gemini/ChatGPT (chỉ có ở máy, không đưa lên repo vì nặng)
+tools/crop_art.py   cắt lưới gốc thành ảnh thẻ (Pillow)
+tools/build_covers.py  sinh js/covers.js từ ảnh bìa
+```
+
+## Thêm thẻ / bộ mới
+1. Tạo ảnh lưới 2x2 (Gemini) hoặc ảnh dọc 2:3 (thẻ full-art), đặt vào `art_src/`.
+2. Khai báo tên file → id thẻ trong `tools/crop_art.py`, chạy `python3 tools/crop_art.py`.
+3. Thêm dòng thẻ vào `CARDS` trong `js/data.js` (và pack/hộp nếu là bộ mới).
+
+Nguồn ảnh: ChatGPT (4 thẻ Bí mật) và Gemini (23 thẻ còn lại).

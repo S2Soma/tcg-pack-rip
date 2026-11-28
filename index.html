@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="theme-color" content="#f3efe6">
+<title>Pack Rip · mở pack thẻ bài</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="hud">
+    <div class="brand"><span class="mark">PR</span><span class="word">Pack Rip</span></div>
+    <nav id="nav">
+      <button data-tab="shop"><i data-icon="shop"></i><span>Cửa hàng</span></button>
+      <button data-tab="open" id="nav-open"><i data-icon="pack"></i><span>Mở pack</span><b class="badge"></b></button>
+      <button data-tab="binder"><i data-icon="binder"></i><span>Bộ sưu tập</span></button>
+      <button data-tab="market" id="nav-market"><i data-icon="market"></i><span>Chợ</span><b class="badge"></b></button>
+      <button data-tab="log"><i data-icon="stats"></i><span>Thống kê</span></button>
+    </nav>
+    <div class="hud-right">
+      <div id="money" title="Số xu"><span class="coin"></span><b id="money-val">0</b></div>
+      <button id="btn-theme" class="icon-btn" title="Đổi giao diện sáng/tối"></button>
+      <button id="btn-sound" class="icon-btn" title="Âm thanh"></button>
+      <button id="btn-reset" class="icon-btn" title="Chơi lại từ đầu"></button>
+    </div>
+  </header>
+  <main id="view"></main>
+  <div id="open-stage"></div>
+  <div id="toasts"></div>
+  <script src="js/data.js"></script>
+  <script src="js/covers.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/gl.js"></script>
+  <script src="js/opening.js"></script>
+  <script src="js/market.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
