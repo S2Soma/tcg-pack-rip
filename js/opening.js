@@ -121,7 +121,7 @@ const Opening = {
     $('#os-help').onclick = () => showTearGuide();
     liveEmit('open', { type: p.type, client: p.client });
     $('#os-full').onclick = () => this.immersive(!st.classList.contains('immersive'));
-    if (State.settings.immersive) this.immersive(true, true);
+    if (State.settings.immersive && !(typeof Live !== 'undefined' && Live.on)) this.immersive(true, true);
     this.startGyro();
 
     if (!this.ensureGL()) {
@@ -208,7 +208,7 @@ const Opening = {
   // ---- toạ độ ----
   cam() {
     const c = this.canvas, w = c.clientWidth || 1, h = c.clientHeight || 1, asp = w / h;
-    const imm = this.scene && this.scene.parentNode && this.scene.parentNode.classList.contains('immersive');
+    const imm = this.scene && this.scene.parentNode && (this.scene.parentNode.classList.contains('immersive') || this.scene.parentNode.classList.contains('lv-open'));
     let visH = PACK_H / (imm ? 0.8 : 0.66);
     const wf = imm ? 1.42 : 1.75;
     if (visH * asp < PACK_W * wf) visH = PACK_W * wf / asp;
@@ -800,6 +800,13 @@ const Reveal = {
   },
   summary() {
     this.active = false;
+    if (typeof Live !== 'undefined' && Live.on) { // đang live: không hiện bảng kết quả, thẻ bay vào hộp trên bàn
+      $('#os-bottom').innerHTML = ''; $('#os-hint').textContent = '';
+      $('#rv-row').innerHTML = '';
+      liveEmit('summary', { cards: this.cards });
+      Live.stash(this.cards, Opening.client, this.scene.getBoundingClientRect(), () => Opening.close());
+      return;
+    }
     $('#open-stage').classList.add('summary');
     $('#os-bottom').innerHTML = '';
     $('#os-hint').textContent = '';

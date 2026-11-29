@@ -169,7 +169,7 @@ function cardEl(inst, opts = {}) {
       <div class="holo"></div>
       <div class="glare"></div>
     </div>`;
-  wrap.innerHTML = `<div class="card-inner">${face}<div class="card-back set-${c.set}"><div class="cb-logo">${COLLECTIONS[c.set].name}</div></div></div>`;
+  wrap.innerHTML = `<div class="card-inner">${face}<div class="card-back set-${c.set}" style="--cb1:${COLLECTIONS[c.set].accent || '#c9a24a'};--cb2:${COLLECTIONS[c.set].accent2 || '#f3e2a8'}"><div class="cb-logo">${COLLECTIONS[c.set].name}</div></div></div>`;
   if (inst.cut) applyCut(wrap, inst.cut);
   if (opts.tilt !== false) attachTilt(wrap);
   return wrap;

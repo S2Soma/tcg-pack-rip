@@ -105,6 +105,11 @@ input[type=range] { width: 100%; accent-color: var(--acc); }
 .card-face, .card-back { position: absolute; inset: 0; border-radius: calc(var(--w) * .055); overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .card-face { background: #15122a; box-shadow: 0 calc(var(--w)*.04) calc(var(--w)*.12) #000a; }
 .card-back { transform: rotateY(180deg); box-shadow: 0 10px 30px #000a; }
+/* mặt sau mặc định cho mọi bộ (kể cả pack tự tạo): nền đặc theo màu bộ, không bao giờ trong suốt */
+.card-back { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--cb2, #f3e2a8) 30%, transparent) 0 13%, transparent 14%), repeating-conic-gradient(from 0deg at 50% 50%, color-mix(in srgb, var(--cb1, #c9a24a) 55%, #101018) 0 12deg, color-mix(in srgb, var(--cb1, #c9a24a) 30%, #0b0b12) 12deg 24deg), #14141c; border: calc(var(--w)*.03) solid var(--cb2, #f3e2a8); display: grid; place-items: center; }
+.card-back .cb-logo { color: var(--cb2, #f3e2a8); }
+.card-back.set-C { background: radial-gradient(circle at 50% 50%, #ffb46a44 0 13%, transparent 14%), repeating-radial-gradient(circle at 50% 120%, #0d5866 0 14px, #11707f 14px 28px), #0b3a4a; border: calc(var(--w)*.03) solid #ff9a3c; }
+.card-back.set-D { background: radial-gradient(circle at 50% 50%, #f0b84044 0 13%, transparent 14%), repeating-conic-gradient(from 45deg at 50% 50%, #1d3f1c 0 15deg, #2a5a27 15deg 30deg), #132a16; border: calc(var(--w)*.03) solid #f0b840; }
 .card-back.set-A { background: radial-gradient(circle at 50% 50%, #ffcf6a33 0 12%, transparent 13%), repeating-conic-gradient(from 0deg at 50% 50%, #2b1a66 0 10deg, #3d248a 10deg 20deg), #2b1a66; border: calc(var(--w)*.03) solid #d8b45a; }
 .card-back.set-B { background: radial-gradient(circle at 50% 50%, #ff3fbf44 0 12%, transparent 13%), repeating-linear-gradient(45deg, #0e1a30 0 8px, #12223c 8px 16px); border: calc(var(--w)*.03) solid #40f0ff; }
 .cb-logo { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-weight: 900; font-size: calc(var(--w)*.085); color: #fff; text-shadow: 0 0 10px #fff8, 0 2px 0 #0008; letter-spacing: 1px; padding: 20%; }
@@ -642,13 +647,33 @@ body.drop-on #view::after { content: 'Thả ảnh để tạo pack, hoặc thả
 }
 
 /* ============ LIVESTREAM ============ */
-/* bối cảnh (dùng cho ô chọn, nền phòng live và nền màn xé khi đang live) */
-.sc-desk, #open-stage.sc-desk { background: radial-gradient(ellipse 60% 40% at 22% 4%, rgba(255,224,150,.75), transparent 70%), linear-gradient(180deg, #e9dcc5 0%, #d6c3a2 56%, #a06c3f 56.3%, #7d5230 78%, #5c3b20 100%); }
-.sc-rgb, #open-stage.sc-rgb { background: radial-gradient(ellipse 70% 30% at 50% 60%, rgba(170,80,255,.38), transparent 70%), linear-gradient(90deg, #ff3d7f, #ffb13d, #3dff8b, #3dc5ff, #b03dff, #ff3d7f) 0 56%/100% 5px no-repeat, linear-gradient(180deg, #17142a 0 56%, #26233a 56%, #100e1d 100%); }
-.sc-shop, #open-stage.sc-shop { background: repeating-linear-gradient(180deg, transparent 0 64px, #7d5b38 64px 72px) 0 0/100% 54% no-repeat, repeating-linear-gradient(90deg, #d4bb92 0 40px, #c2a275 40px 44px, #e0caa4 44px 70px, #b89568 70px 74px) 0 0/100% 54% no-repeat, linear-gradient(180deg, #d8c3a0 0 54%, #cfe8ee 54%, #9cc8d2 72%, #6e9eaa 100%); }
-.sc-beach, #open-stage.sc-beach { background: radial-gradient(circle at 70% 34%, #fff3c0 0 3.5%, rgba(255,200,120,.65) 4.5%, transparent 17%), linear-gradient(180deg, #ff9878 0%, #ffc596 28%, #ffd9a6 40%, #63b6cb 40.4%, #2f7d99 52%, #ead19e 52.4%, #d4b27a 100%); }
-.sc-cafe, #open-stage.sc-cafe { background: radial-gradient(ellipse 50% 35% at 80% 6%, rgba(255,205,130,.6), transparent 70%), repeating-linear-gradient(180deg, transparent 0 24px, rgba(0,0,0,.2) 24px 26px) 0 0/100% 56% no-repeat, linear-gradient(180deg, #a85d40 0 56%, #44301f 56.3%, #2b1d14 100%); }
-.sc-night, #open-stage.sc-night { background: radial-gradient(circle at 82% 12%, #fffbe0 0 2.4%, rgba(255,250,220,.25) 3%, transparent 9%), repeating-linear-gradient(90deg, #1a2142 0 34px, #232c55 34px 60px, #151b37 60px 80px, #2a3460 80px 96px) 0 30%/100% 22% no-repeat, linear-gradient(180deg, #0a1030 0, #1d2858 42%, #3b3466 54%, #5e6274 54.3%, #3e414f 100%); }
+/* ---- phòng live có chiều sâu: tường (mờ nhẹ) + mặt bàn phối cảnh + đồ vật có bóng + viền tối ---- */
+.lv-room { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.lv-wall { position: absolute; left: -2%; right: -2%; top: -2%; height: 50%; filter: blur(1.2px) saturate(.92); }
+.lv-deck { position: absolute; left: 0; right: 0; top: 46%; bottom: 0; perspective: 520px; perspective-origin: 50% -60%; }
+.lv-table { position: absolute; left: -45%; right: -45%; top: 0; height: 190%; transform-origin: 50% 0; transform: rotateX(58deg); }
+.lv-table::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.12) 9%, transparent 30%); }
+.lv-table::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgba(255,255,255,.28); }
+.lv-light { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 62% at 50% 58%, transparent 45%, rgba(0,0,0,.5) 100%); }
+.lv-props .pr { position: absolute; transform: translate(-50%, -100%) scale(var(--s, 1)); transform-origin: 50% 100%; }
+.lv-props .pr i { display: block; font-style: normal; font-size: 58px; line-height: 1; filter: drop-shadow(0 3px 2px rgba(0,0,0,.35)); }
+.lv-props .pr::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 110%; height: 16px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0,0,0,.5), transparent); z-index: -1; }
+.lv-props .pr0 { left: 13%; top: 53%; --s: .62; } .lv-props .pr1 { left: 87%; top: 55%; --s: .72; } .lv-props .pr2 { left: 91%; top: 74%; --s: 1; }
+.lv-room.mini .pr i { font-size: 30px; }
+.lv-room.mini .lv-props .pr2 { top: 82%; }
+
+.sc-desk .lv-wall { background: linear-gradient(#bfe0f5, #e8f4fb) 72% 26%/24% 46% no-repeat, linear-gradient(#fff, #fff) 72% 24%/27% 52% no-repeat, linear-gradient(#8a5a34, #6e4526) 10% 58%/30% 7px no-repeat, radial-gradient(ellipse 45% 70% at 18% 0%, rgba(255,226,160,.85), transparent 70%), linear-gradient(#efe3cf, #d6c2a0); }
+.sc-desk .lv-table { background: repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, transparent 2px 120px), repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 9px), radial-gradient(ellipse 30% 25% at 30% 4%, rgba(255,226,160,.45), transparent 70%), linear-gradient(#b27c48, #7e5130 40%); }
+.sc-rgb .lv-wall { background: radial-gradient(ellipse 34% 40% at 50% 46%, rgba(80,120,255,.55), transparent 70%), linear-gradient(135deg, #1c3cff, #8a2bff) 50% 40%/40% 46% no-repeat, linear-gradient(#0c0c12, #0c0c12) 50% 40%/43% 51% no-repeat, linear-gradient(90deg, #ff3d7f, #ffb13d, #3dff8b, #3dc5ff, #b03dff, #ff3d7f) 0 96%/100% 5px no-repeat, linear-gradient(#141226, #241e3e); }
+.sc-rgb .lv-table { background: radial-gradient(ellipse 40% 18% at 50% 3%, rgba(160,80,255,.55), transparent 70%), linear-gradient(90deg, #ff3d7f, #3dc5ff, #b03dff) 50% 2%/56% 3px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 46px), repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 46px), linear-gradient(#2a2640, #14121f 45%); }
+.sc-shop .lv-wall { background: repeating-linear-gradient(180deg, transparent 0 56px, #7d5b38 56px 64px), repeating-linear-gradient(90deg, #d4bb92 0 38px, #c2a275 38px 42px, #e3cfab 42px 66px, #b89568 66px 70px, #ce5b4a 70px 92px, #c2a275 92px 96px), #d8c3a0; }
+.sc-shop .lv-table { background: repeating-linear-gradient(105deg, rgba(255,255,255,.4) 0 6px, transparent 6px 140px), linear-gradient(#e2f3f6, #9cc8d2 30%, #6e9eaa); }
+.sc-beach .lv-wall { background: radial-gradient(circle at 70% 58%, #fff3c0 0 6%, rgba(255,200,120,.6) 8%, transparent 26%), linear-gradient(#ff9878 0%, #ffc596 46%, #ffd9a6 66%, #63b6cb 66.5%, #2f7d99 100%); }
+.sc-beach .lv-table { background: repeating-linear-gradient(90deg, #c99a62 0 86px, #6e4a2a 86px 92px), repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 7px); background-blend-mode: normal, overlay; }
+.sc-cafe .lv-wall { background: radial-gradient(ellipse 40% 60% at 78% 0%, rgba(255,205,130,.75), transparent 70%), repeating-linear-gradient(0deg, rgba(40,15,5,.35) 0 2px, transparent 2px 24px), repeating-linear-gradient(90deg, rgba(40,15,5,.28) 0 2px, transparent 2px 52px), linear-gradient(#ad6244, #8a4a33); }
+.sc-cafe .lv-table { background: repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 2px, transparent 2px 150px), repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 6px), radial-gradient(ellipse 30% 20% at 70% 4%, rgba(255,205,130,.35), transparent 70%), linear-gradient(#5a3a26, #2e1d13 45%); }
+.sc-night .lv-wall { background: radial-gradient(circle at 82% 22%, #fffbe0 0 3%, rgba(255,250,220,.25) 4%, transparent 12%), repeating-linear-gradient(90deg, #1a2142 0 34px, #232c55 34px 60px, #151b37 60px 80px, #2a3460 80px 96px) 0 100%/100% 34% no-repeat, repeating-linear-gradient(90deg, #121833 0 22px, transparent 22px 70px) 0 100%/100% 48% no-repeat, linear-gradient(#0a1030, #1d2858 70%, #3b3466); }
+.sc-night .lv-table { background: radial-gradient(ellipse 35% 25% at 50% 3%, rgba(255,214,140,.3), transparent 70%), radial-gradient(circle at 30% 20%, rgba(255,255,255,.05), transparent 20%), linear-gradient(#6a6e7c, #3b3e4a 45%); }
 
 /* màn chuẩn bị */
 .lv-stat { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
@@ -656,12 +681,11 @@ body.drop-on #view::after { content: 'Thả ảnh để tạo pack, hoặc thả
 .lv-stat b { color: var(--ink); font-size: 15px; margin-right: 3px; }
 .lv-h { margin: 18px 0 10px; font-size: 16px; }
 .lv-scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-.lv-scene { position: relative; height: 118px; border-radius: 14px; border: 3px solid transparent; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 10px 12px; color: #fff; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.7); cursor: pointer; box-shadow: var(--shadow); overflow: hidden; }
+.lv-scene { position: relative; height: 118px; background: #000; border-radius: 14px; border: 3px solid transparent; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 10px 12px; color: #fff; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.7); cursor: pointer; box-shadow: var(--shadow); overflow: hidden; }
 .lv-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(0,0,0,.55)); }
-.lv-scene > * { position: relative; z-index: 1; }
+.lv-scene > b, .lv-scene > small { position: relative; z-index: 1; }
 .lv-scene b { font-size: 15px; } .lv-scene small { font-size: 12px; opacity: .9; }
 .lv-scene.on { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 30%, transparent); }
-.lv-props-s { position: absolute !important; top: 8px; right: 10px; font-size: 20px; letter-spacing: 2px; }
 .lv-title-row { display: flex; gap: 8px; }
 .lv-title-row input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 15px; }
 .lv-note { color: var(--ink-2); font-size: 14px; margin: 14px 0; }
@@ -673,9 +697,6 @@ body.drop-on #view::after { content: 'Thả ảnh để tạo pack, hoặc thả
 /* phòng live */
 #live-stage { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; color: #fff; overflow: hidden; }
 body.living { overflow: hidden; }
-.lv-bg { position: absolute; inset: 0; z-index: 0; }
-.lv-props .pr { position: absolute; font-size: clamp(34px, 6vw, 58px); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
-.lv-props .pr0 { left: 5%; top: 46%; } .lv-props .pr1 { right: 6%; top: 47%; } .lv-props .pr2 { right: 20%; top: 18%; font-size: clamp(26px, 4vw, 40px); opacity: .9; }
 .lv-top { position: relative; z-index: 3; display: flex; align-items: center; gap: 9px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.05)); }
 .lv-badge { background: #e5293f; color: #fff; font-weight: 800; font-size: 11.5px; letter-spacing: .08em; padding: 3px 8px; border-radius: 5px; }
 .lv-view { display: inline-flex; gap: 4px; align-items: center; background: rgba(0,0,0,.42); padding: 3px 9px; border-radius: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -719,8 +740,21 @@ body.living { overflow: hidden; }
 .lv-hearts { position: absolute; right: 22px; bottom: 24px; width: 40px; height: 0; z-index: 5; pointer-events: none; }
 .lv-heart { position: absolute; bottom: 0; left: 10px; font-style: normal; font-size: 24px; color: hsl(var(--h) 90% 66%); text-shadow: 0 2px 4px rgba(0,0,0,.25); animation: lv-heart var(--d) ease-out forwards; }
 @keyframes lv-heart { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 15% { opacity: 1; transform: translate(calc(var(--x) * .3), -40px) scale(1); } 100% { transform: translate(var(--x), -300px) scale(1.15); opacity: 0; } }
-.lv-tray { position: relative; z-index: 3; padding: 6px 12px 2px; }
-.lv-tray-in { display: flex; gap: 12px; overflow-x: auto; padding: 14px 14px 10px; border-radius: 18px; background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.08)); border: 1px solid rgba(255,255,255,.4); box-shadow: inset 0 4px 10px rgba(0,0,0,.28), 0 10px 24px rgba(0,0,0,.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); scrollbar-width: thin; }
+.lv-tray { position: relative; z-index: 3; padding: 6px 10px 2px; perspective: 600px; }
+.lv-trayrow { display: flex; align-items: flex-end; gap: 10px; transform: rotateX(12deg); transform-origin: 50% 100%; }
+.lv-tray-in { flex: 1; min-width: 0; display: flex; gap: 12px; overflow-x: auto; padding: 16px 14px 10px; border-radius: 16px; background: repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 1px, transparent 1px 9px), linear-gradient(#7a5434, #4d331f); border: 2px solid #3a2516; box-shadow: inset 0 8px 14px rgba(0,0,0,.55), inset 0 -2px 0 rgba(255,255,255,.12), 0 16px 22px rgba(0,0,0,.5), 0 2px 0 #9b6e45; scrollbar-width: thin; }
+/* hộp thẻ và hộp gửi khách đặt cạnh khay */
+.lv-binbox, .lv-shipbox { flex: none; position: relative; width: 70px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 4px; }
+.lv-shipbox { display: none; } .lv-shipbox.show { display: flex; }
+.lv-binbox .bx, .lv-shipbox .bx { position: relative; width: 62px; height: 70px; filter: drop-shadow(0 10px 8px rgba(0,0,0,.5)); }
+.bx-back { position: absolute; left: 3px; right: 3px; top: 4px; height: 44px; background: linear-gradient(#5a1d18, #3d120e); border-radius: 4px 4px 0 0; }
+.bx-cards { position: absolute; left: 8px; right: 8px; top: 0; height: 40px; background: repeating-linear-gradient(90deg, #f4efe4 0 3px, #cfc6b4 3px 4px); border-radius: 3px 3px 0 0; transform: rotate(-3deg); }
+.bx-front { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: linear-gradient(#d0463a, #8e2a20); border-radius: 3px 3px 7px 7px; display: grid; place-items: center; font-style: normal; font-weight: 900; font-size: 13px; letter-spacing: .14em; color: #ffe2c8; box-shadow: inset 0 2px 0 rgba(255,255,255,.25); }
+.lv-shipbox .env { position: absolute; left: 2px; right: 2px; bottom: 4px; height: 46px; border-radius: 5px; background: linear-gradient(155deg, transparent 49%, rgba(0,0,0,.14) 50%) 0 0/50% 100% no-repeat, linear-gradient(205deg, transparent 49%, rgba(0,0,0,.14) 50%) 100% 0/50% 100% no-repeat, #ffcf4a; box-shadow: inset 0 0 0 2px #e0a92a; }
+.lv-binbox.bump .bx, .lv-shipbox.bump .bx { animation: lv-bump .5s cubic-bezier(.2,1.6,.4,1); }
+@keyframes lv-bump { 30% { transform: scale(1.18, .88); } 60% { transform: scale(.94, 1.06); } }
+.lv-binbox .lv-cnt, .lv-shipbox .lv-cnt { top: -4px; right: -2px; background: #e5293f; }
+.lv-flycard { position: fixed; z-index: 150; pointer-events: none; margin: 0; }
 .lv-slot { flex: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; color: #fff; padding: 0; width: 78px; cursor: pointer; transition: transform .15s; }
 .lv-slot:hover, .lv-slot:focus-visible { transform: translateY(-5px); }
 .lv-slot .pack-img { width: 62px; height: 90px; filter: drop-shadow(0 5px 5px rgba(0,0,0,.45)); }
@@ -744,7 +778,17 @@ body.living { overflow: hidden; }
 .lv-sumtot { margin: 14px 0 6px; font-size: 15px; text-align: center; } .lv-sumtot b { font-size: 20px; color: var(--gold); }
 
 /* màn xé pack khi đang live */
-#open-stage.lv-open .os-top { color: #fff; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+#live-stage.opening .lv-center { display: none; }
+#live-stage.opening .lv-tray-in { pointer-events: none; filter: saturate(.7) brightness(.85); }
+#open-stage.lv-open { background: transparent !important; z-index: 95; }
+#open-stage.lv-open #os-full { display: none; }
+#open-stage.lv-open .os-top { color: #fff; background: none; padding-top: 6px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+#open-stage.lv-open .os-scene::before { content: ''; position: absolute; left: 50%; top: 82%; width: 42%; height: 46px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); pointer-events: none; transition: opacity .4s; }
+#open-stage.lv-open.revealing .os-scene::before { opacity: 0; }
+#open-stage.lv-open .os-bottom { min-height: 0; padding: 4px 0 8px; }
+#open-stage.lv-open .tool { background: rgba(0,0,0,.45); color: #fff; border-color: rgba(255,255,255,.25); }
+#open-stage.lv-open .os-hint { background: rgba(0,0,0,.45); color: #fff; border-color: transparent; }
+#open-stage.lv-open .lv-dock { top: 46px; }
 #open-stage.lv-open .os-top .icon-btn { color: #fff; }
 #open-stage.lv-open .lv-chat { left: 10px; bottom: 84px; width: min(340px, 64vw); max-height: 30vh; z-index: 3; }
 #open-stage.lv-open .lv-pin { display: none; }

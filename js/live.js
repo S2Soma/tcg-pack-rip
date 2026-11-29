@@ -96,6 +96,15 @@ const Live = {
     return State.live;
   },
 
+  // phòng có chiều sâu: tường phía sau (hơi mờ), mặt bàn phối cảnh, đồ vật có bóng đổ, ánh sáng viền tối
+  roomHTML(s, mini) {
+    return `<div class="lv-room sc-${s.id}${mini ? ' mini' : ''}">
+      <div class="lv-wall"></div>
+      <div class="lv-deck"><div class="lv-table"></div></div>
+      <div class="lv-props">${s.props.map((p, i) => `<span class="pr pr${i}"><i>${p}</i></span>`).join('')}</div>
+      <div class="lv-light"></div></div>`;
+  },
+
   // ---------------- màn chuẩn bị ----------------
   renderSetup(v) {
     const d = this.data();
@@ -115,8 +124,8 @@ const Live = {
     const box = $('.lv-scenes', v);
     LIVE_SCENES.forEach(s => {
       const b = document.createElement('button');
-      b.className = `lv-scene sc-${s.id}${d.scene === s.id ? ' on' : ''}`;
-      b.innerHTML = `<span class="lv-props-s">${s.props.join('')}</span><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>`;
+      b.className = `lv-scene${d.scene === s.id ? ' on' : ''}`;
+      b.innerHTML = `${this.roomHTML(s, true)}<b>${esc(s.name)}</b><small>${esc(s.desc)}</small>`;
       b.onclick = () => { d.scene = s.id; save(); $$('.lv-scene', box).forEach(x => x.classList.toggle('on', x === b)); };
       box.appendChild(b);
     });
@@ -133,13 +142,13 @@ const Live = {
     Object.assign(this, {
       on: true, t0: Date.now(), hype: 8, viewers: 0, vTarget: 3, peak: 0, gifts: 0, sold: 0, fees: 0, betWin: 0, newFollow: 0,
       mood: 'idle', moodUntil: 0, chatAcc: 0, queue: [], offers: new Map(), clients: [], lastCard: null,
-      pack: null, bet: null, dare: null, opens: 0, lastOffer: Date.now(), lastGiftAt: 0, best: null,
+      pack: null, bet: null, dare: null, opens: 0, boxCount: 0, shipCount: 0, lastOffer: Date.now(), lastGiftAt: 0, best: null,
     });
     this.pool = this.makeViewers();
     const st = document.createElement('div');
     st.id = 'live-stage';
     st.innerHTML = `
-      <div class="lv-bg sc-${this.scene.id}"><div class="lv-props">${this.scene.props.map((p, i) => `<span class="pr pr${i}">${p}</span>`).join('')}</div></div>
+      ${this.roomHTML(this.scene)}
       <div class="lv-top">
         <span class="lv-badge">LIVE</span>
         <span class="lv-view" title="Người đang xem">${ICONS.eye}<b>0</b></span>
@@ -155,7 +164,11 @@ const Live = {
         <div class="lv-hearts"></div>
         <div class="lv-chat"><div class="lv-pin">📌 ${esc(d.title)}</div><div class="lv-msgs"></div></div>
       </div>
-      <div class="lv-tray"><div class="lv-tray-in"></div></div>
+      <div class="lv-tray"><div class="lv-trayrow">
+        <div class="lv-binbox" title="Thẻ bạn mở được trong buổi live"><div class="bx"><i class="bx-back"></i><i class="bx-cards"></i><i class="bx-front">THẺ</i></div><span class="lv-sn">Hộp thẻ</span><b class="lv-cnt">0</b></div>
+        <div class="lv-tray-in"></div>
+        <div class="lv-shipbox" title="Thẻ mở hộ sẽ gửi qua đây"><div class="bx"><i class="env"></i></div><span class="lv-sn">Gửi khách</span><b class="lv-cnt">0</b></div>
+      </div></div>
       <form class="lv-input" autocomplete="off"><input maxlength="120" placeholder="Nói gì đó với người xem…"><button aria-label="Gửi">${ICONS.send}</button></form>`;
     document.body.appendChild(st);
     document.body.classList.add('living');
@@ -216,6 +229,7 @@ const Live = {
     buy.innerHTML = `${ICONS.plus}<span class="lv-sn">Mua thêm</span>`;
     buy.onclick = () => this.buyMenu();
     box.appendChild(buy);
+    $('.lv-shipbox', this.st).classList.toggle('show', !!(this.clients.length || this.shipCount || (this.pack && this.pack.client)));
     const c = $('#lv-center', this.st);
     if (c) c.querySelector('small').textContent = State.packs.filter(p => !p.client).length || this.clients.length ? 'Người xem đang chờ…' : 'Khay trống trơn. Bấm "Mua thêm" đi, chat đang cười kìa';
   },
@@ -252,25 +266,62 @@ const Live = {
   },
 
   // ---------------- nối với màn xé pack ----------------
+  // màn xé pack nằm ngay trên bàn live: nền trong suốt, kẹp giữa thanh trên và khay; chat, quà, tim vẫn ở phòng live
   attach() {
     const os = $('#open-stage');
-    os.classList.add('lv-open', 'sc-' + this.scene.id);
-    const cb = $('#os-close', os);
-    if (cb && !$('.lv-mini', os)) cb.insertAdjacentHTML('afterend', `<div class="lv-mini"><span class="lv-badge">LIVE</span><span class="lv-view">${ICONS.eye}<b>${fmt(Math.round(this.viewers))}</b></span></div>`);
-    os.appendChild(this.chatEl); os.appendChild(this.giftEl); os.appendChild(this.heartEl);
-    // lời mời (trả giá, cược, mở hộ) nổi phía trên thẻ để không bị thẻ che
+    os.classList.add('lv-open');
+    os.classList.remove('immersive');
+    const top = $('.lv-hype', this.st).getBoundingClientRect().bottom, bot = $('.lv-tray', this.st).getBoundingClientRect().top;
+    os.style.top = Math.round(top) + 'px';
+    os.style.bottom = Math.max(0, Math.round(innerHeight - bot)) + 'px';
+    this.st.classList.add('opening');
     this.dock = document.createElement('div');
     this.dock.className = 'lv-dock';
     this.dock.addEventListener('click', e => { const b = e.target.closest('[data-offer]'); if (b) this.answer(b.dataset.offer, b.dataset.ok === '1'); });
     os.appendChild(this.dock);
-    this.scroll();
+    this.renderTray();
   },
   detach() {
-    const main = this.st && $('.lv-main', this.st);
-    if (!main) return;
-    main.appendChild(this.giftEl); main.appendChild(this.heartEl); main.appendChild(this.chatEl);
+    const os = $('#open-stage');
+    if (os) { os.style.top = ''; os.style.bottom = ''; }
+    if (!this.st) return;
+    this.st.classList.remove('opening');
     if (this.dock) { [...this.dock.children].forEach(el => { if (!el.classList.contains('gone')) this.msgs.appendChild(el); }); this.dock.remove(); this.dock = null; }
     this.scroll();
+  },
+  // xem hết thẻ: không hiện bảng kết quả, cả xấp bay vào hộp thẻ (hoặc hộp gửi khách) trên khay
+  stash(cards, client, from, done) {
+    const target = $(client ? '.lv-shipbox' : '.lv-binbox', this.st);
+    if (!target) return done();
+    if (client) target.classList.add('show');
+    const tr = target.getBoundingClientRect();
+    const cx = from.left + from.width / 2, cy = from.top + from.height / 2;
+    const tx = tr.left + tr.width / 2 - cx, ty = tr.top + tr.height * 0.35 - cy;
+    const n = cards.length;
+    cards.forEach((inst, i) => {
+      const el = cardEl(inst, { size: 'sm', tilt: false });
+      el.classList.add('lv-flycard');
+      el.style.left = cx + 'px'; el.style.top = cy + 'px';
+      document.body.appendChild(el);
+      const k = i - (n - 1) / 2, a = k * 8, dx = k * 30;
+      const anim = el.animate([
+        { transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${Math.abs(k) * 6}px)) rotate(${a}deg) scale(1)`, opacity: 1, offset: 0.28 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${Math.abs(k) * 6}px)) rotate(${a}deg) scale(1)`, opacity: 1, offset: 0.5 },
+        { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) rotate(${a * 0.2}deg) scale(.16)`, opacity: 0.85 },
+      ], { duration: 1250 + i * 80, easing: 'cubic-bezier(.55,0,.3,1)', fill: 'forwards' });
+      anim.onfinish = () => el.remove();
+    });
+    setTimeout(() => Sound.flip(), 650);
+    setTimeout(() => {
+      if (client) this.shipCount += n; else this.boxCount += n;
+      $('.lv-cnt', target).textContent = fmt(client ? this.shipCount : this.boxCount);
+      target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
+      Sound.coin();
+      const val = cards.reduce((s, c) => s + instValue(c), 0);
+      this.sys(client ? `Đã gửi ${n} thẻ cho ${client.name}` : `+${n} thẻ vào hộp · trị giá ${fmt(val)} xu`);
+      done();
+    }, 1250 + n * 80);
   },
   emit(ev, d = {}) {
     if (!this.on) return;
