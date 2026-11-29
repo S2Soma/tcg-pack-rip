@@ -247,6 +247,7 @@ const UI = {
         <div class="tag r-${c.r}">${RARITY[c.r].name}</div>
         <p>Giá thị trường: <b>${fmt(marketValue(c.id))} xu</b></p>
         <p>Bạn có ${all.length} lá (${all.filter(x => x.cut).length} lá bị cắt).</p>
+        ${(() => { const cr = typeof creditOf === 'function' && creditOf(c.id); return cr ? `<p class="cm-credit">Ảnh: ${esc(cr.author)} · ${esc(cr.license)} · <a href="${esc(cr.url)}" target="_blank" rel="noopener noreferrer">nguồn Wikimedia Commons</a></p>` : ''; })()}
         <div class="cm-list"></div>
       </div></div>`);
     $('.cm-card', m).appendChild(cardEl(inst, { size: 'xl' }));

@@ -158,6 +158,59 @@ const CARDS = [
   { id: 'sd2', set: 'D', kind: 'scene', name: 'Lò Rèn Núi Lửa', title: 'Bối cảnh', r: 'U', el: 'fire', atk: 0, hp: 0, factor: 1.0, quote: 'Linh thú Lửa +300 ATK.' },
   { id: 'sd3', set: 'D', kind: 'scene', name: 'Hồ Hoa Đăng', title: 'Bối cảnh', r: 'R', el: 'water', atk: 0, hp: 0, factor: 1.0, quote: 'Mọi linh thú hồi 200 HP.' },
   { id: 'sd4', set: 'D', kind: 'scene', name: 'Cao Nguyên Sấm', title: 'Bối cảnh', r: 'C', el: 'storm', atk: 0, hp: 0, factor: 1.0, quote: 'Linh thú Sấm tấn công 2 lần.' },
+  // ---- Bộ E: Meme Muôn Loài (ảnh có giấy phép mở / tranh hết bản quyền, xem js/credits.js) ----
+  { id: 'e01', set: 'E', name: "Mèo Ngáp Dài", title: "Khi cô giáo nói \"thêm 5 phút nữa\"", r: 'C', el: 'nature', atk: 700, hp: 800, factor: 1.0, quote: "Haaaaaa… buồn ngủ quá." },
+  { id: 'e02', set: 'E', name: "Mèo Đen Gào Thét", title: "Khi bị gọi dậy lúc 6 giờ", r: 'U', el: 'shadow', atk: 1337, hp: 1411, factor: 1.05, quote: "ĐỂ. TAO. NGỦ." },
+  { id: 'e03', set: 'E', name: "Mèo Lè Lưỡi", title: "Khi bị chụp lén", r: 'C', el: 'nature', atk: 974, hp: 822, factor: 1.1, quote: "Blep." },
+  { id: 'e04', set: 'E', name: "Mèo Sốc Óc", title: "Khi xem giá pack mới", r: 'R', el: 'storm', atk: 1811, hp: 1933, factor: 1.15, quote: "BAO NHIÊU CƠ?!" },
+  { id: 'e05', set: 'E', name: "Ổ Bánh Mì Lông", title: "Tư thế ổ bánh mì chuẩn", r: 'C', el: 'nature', atk: 848, hp: 844, factor: 1.04, quote: "Hôm nay không làm gì cả." },
+  { id: 'e06', set: 'E', name: "Mèo Tam Thể Nhìn Thấu", title: "Khi bạn nói \"pack cuối thôi\"", r: 'U', el: 'star', atk: 1485, hp: 1455, factor: 1.09, quote: "Tin được không đây?" },
+  { id: 'e07', set: 'E', name: "Mèo Vừa Khít", title: "Hộp nào cũng là nhà", r: 'C', el: 'nature', atk: 722, hp: 866, factor: 1.14, quote: "Vừa khít, không hề chật." },
+  { id: 'e08', set: 'E', name: "Mèo Thùng Carton", title: "Mua đồ chơi 500 xu, mèo chọn cái hộp", r: 'C', el: 'nature', atk: 859, hp: 1077, factor: 1.03, quote: "Cái hộp mới là quà." },
+  { id: 'e09', set: 'E', name: "Cún Nghiêng Đầu", title: "Khi nghe giải thích luật chơi", r: 'C', el: 'nature', atk: 996, hp: 888, factor: 1.08, quote: "Hả?" },
+  { id: 'e10', set: 'E', name: "Cún Ngơ Ngác", title: "Khi bị hỏi \"ai ăn vụng?\"", r: 'U', el: 'ice', atk: 1233, hp: 1499, factor: 1.13, quote: "Không phải em đâu." },
+  { id: 'e11', set: 'E', name: "Cún Hết Pin", title: "Sau đúng 5 phút chơi", r: 'C', el: 'nature', atk: 870, hp: 910, factor: 1.02, quote: "Sạc lại 8 tiếng nha." },
+  { id: 'e12', set: 'E', name: "Shiba Cười Tươi", title: "Khi lương về", r: 'R', el: 'light', atk: 2107, hp: 2021, factor: 1.07, quote: "Cuộc đời đẹp quá!" },
+  { id: 'e13', set: 'E', name: "Shiba Cười Gian", title: "Khi biết bí mật của bạn", r: 'U', el: 'fire', atk: 1244, hp: 1332, factor: 1.12, quote: "Hehe…" },
+  { id: 'e14', set: 'E', name: "Ngỗng Hung Thần", title: "Trùm công viên", r: 'R', el: 'storm', atk: 1981, hp: 2043, factor: 1.01, quote: "Đi chỗ khác. NGAY." },
+  { id: 'e15', set: 'E', name: "Cú Thức Khuya", title: "3 giờ sáng vẫn lướt điện thoại", r: 'C', el: 'shadow', atk: 1018, hp: 954, factor: 1.06, quote: "Ngủ là gì?" },
+  { id: 'e16', set: 'E', name: "Chuột Tích Trữ", title: "Khi buffet mở cửa", r: 'C', el: 'nature', atk: 755, hp: 1165, factor: 1.11, quote: "Ăn trước, tính sau." },
+  { id: 'e17', set: 'E', name: "Hải Cẩu Hóng Chuyện", title: "Khi nghe có drama", r: 'U', el: 'water', atk: 1392, hp: 1376, factor: 1.0, quote: "Kể tiếp đi…" },
+  { id: 'e18', set: 'E', name: "Cua Giơ Càng", title: "Khi được hỏi có bán SR không", r: 'U', el: 'water', atk: 1529, hp: 1587, factor: 1.05, quote: "Không. Không bán." },
+  { id: 'e19', set: 'E', name: "Lười Ơi Là Lười", title: "Tiến độ làm deadline", r: 'C', el: 'nature', atk: 766, hp: 998, factor: 1.1, quote: "Từ từ… rồi… cũng… xong." },
+  { id: 'e20', set: 'E', name: "Ếch Mắt Đỏ", title: "Sau một đêm cày game", r: 'U', el: 'nature', atk: 1403, hp: 1209, factor: 1.15, quote: "Mắt đỏ vì đam mê." },
+  { id: 'e21', set: 'E', name: "Vượn Cáo Rình Mò", title: "Khi đứa bạn mở pack", r: 'R', el: 'shadow', atk: 2140, hp: 1920, factor: 1.04, quote: "Cho xem với…" },
+  { id: 'e22', set: 'E', name: "Alpaca Kiêu Kỳ", title: "Vừa cắt tóc xong", r: 'C', el: 'light', atk: 777, hp: 831, factor: 1.09, quote: "Đẹp, không cần hỏi." },
+  { id: 'e23', set: 'E', name: "Gấu Mèo Thùng Rác", title: "Bữa tối cao cấp", r: 'R', el: 'shadow', atk: 2014, hp: 1942, factor: 1.14, quote: "Nhà hàng 5 sao đây." },
+  { id: 'e24', set: 'E', name: "Lạc Đà Cười Nham Nhở", title: "Khi bạn mở ra toàn C", r: 'U', el: 'fire', atk: 1551, hp: 1253, factor: 1.03, quote: "Hì hì hì." },
+  { id: 'e25', set: 'E', name: "Kỳ Giông Hồng", title: "Lúc nào cũng mỉm cười", r: 'R', el: 'water', atk: 1888, hp: 1964, factor: 1.08, quote: "Mọi thứ đều ổn mà." },
+  { id: 'e26', set: 'E', name: "Corgi Đứng Hai Chân", title: "Khi nghe tiếng bóc gói snack", r: 'U', el: 'fire', atk: 1425, hp: 1275, factor: 1.13, quote: "CÓ EM! CÓ EM!" },
+  { id: 'e27', set: 'E', name: "Pug Mặt Xị", title: "Khi bị bắt mặc áo", r: 'C', el: 'ice', atk: 1062, hp: 1086, factor: 1.02, quote: "Đừng chụp nữa." },
+  { id: 'e28', set: 'E', name: "Vịt Xiêm Khó Ở", title: "Mặt mộc buổi sáng", r: 'U', el: 'fire', atk: 1299, hp: 1297, factor: 1.07, quote: "Đừng nói chuyện với tôi." },
+  { id: 'e29', set: 'E', name: "Rùa Ăn Rau", title: "Tuần thứ ba ăn kiêng", r: 'C', el: 'nature', atk: 936, hp: 1108, factor: 1.12, quote: "Rau thôi… lại rau." },
+  { id: 'e30', set: 'E', name: "Capybara Bình Thản", title: "Chim đậu lên đầu cũng kệ", r: 'SR', el: 'nature', atk: 2973, hp: 2419, factor: 1.01, quote: "Ừ, sao cũng được." },
+  { id: 'e31', set: 'E', name: "Husky Mắt Hai Màu", title: "Khi bạn nói pack này không ra SR", r: 'R', el: 'ice', atk: 1910, hp: 2030, factor: 1.06, quote: "Nhìn thẳng vào mắt tao." },
+  { id: 'e32', set: 'E', name: "Mèo Hai Mắt Hai Màu", title: "Một mắt ngủ, một mắt canh", r: 'SR', el: 'star', atk: 2847, hp: 2441, factor: 1.11, quote: "Ta thấy hết." },
+  { id: 'e33', set: 'E', name: "Sóc Phồng Má", title: "Má đầy hạt, lòng đầy kế hoạch", r: 'U', el: 'nature', atk: 1584, hp: 1552, factor: 1.0, quote: "Mmmph." },
+  { id: 'e34', set: 'E', name: "Cánh Cụt Đi Họp", title: "Cuộc họp lúc 8 giờ sáng", r: 'C', el: 'ice', atk: 821, hp: 963, factor: 1.05, quote: "Ai triệu tập vậy?" },
+  { id: 'e35', set: 'E', name: "Ngựa Cười Hô Hố", title: "Khi nghe một câu đùa nhạt", r: 'R', el: 'light', atk: 2058, hp: 2074, factor: 1.1, quote: "HÍ HÍ HÍ." },
+  { id: 'e36', set: 'E', name: "Ducreux Chỉ Mặt", title: "Tự hoạ \"kẻ chế giễu\", khoảng 1793", r: 'SEC', el: 'light', atk: 3695, hp: 3185, factor: 1.15, quote: "Ngươi kia, mở pack đi!", full: true },
+  { id: 'e37', set: 'E', name: "Ducreux Ngáp Dài", title: "Sáng thứ Hai đầu tuần", r: 'SR', el: 'light', atk: 2732, hp: 2696, factor: 1.04, quote: "Cho ta ngủ thêm một thế kỷ." },
+  { id: 'e38', set: 'E', name: "Suỵt! Bí Mật", title: "Khi biết pack nào có SEC", r: 'R', el: 'shadow', atk: 2069, hp: 1907, factor: 1.09, quote: "Đừng nói với ai nhé." },
+  { id: 'e39', set: 'E', name: "Tiếng Thét", title: "Khi nhận ra mai là deadline", r: 'SR', el: 'storm', atk: 2606, hp: 2318, factor: 1.14, quote: "AAAAAAAAAA!" },
+  { id: 'e40', set: 'E', name: "Nụ Cười Bí Ẩn", title: "Cười nhưng không nói", r: 'SEC', el: 'star', atk: 3443, hp: 3229, factor: 1.03, quote: "Ta biết lá cuối là gì.", full: true },
+  { id: 'e41', set: 'E', name: "Gia Đình Nghiêm Túc", title: "Khi về quê ăn Tết", r: 'SR', el: 'nature', atk: 2880, hp: 2340, factor: 1.08, quote: "Bao giờ lấy vợ?" },
+  { id: 'e42', set: 'E', name: "Lữ Khách Trên Biển Sương", title: "Ngắm thị trường thẻ từ trên cao", r: 'R', el: 'ice', atk: 1817, hp: 1951, factor: 1.13, quote: "Giá sắp lên rồi.", kind: 'scene' },
+  { id: 'e43', set: 'E', name: "Sóng Lừng", title: "Cơn sóng giá đang tới", r: 'SR', el: 'water', atk: 2754, hp: 2362, factor: 1.02, quote: "Lướt hay chìm?", kind: 'scene' },
+  { id: 'e44', set: 'E', name: "Thiếu Nữ Quay Đầu", title: "Khi nghe ai nói \"pack này có SEC\"", r: 'SR', el: 'light', atk: 2891, hp: 2573, factor: 1.07, quote: "Hả, đâu, đâu?" },
+  { id: 'e45', set: 'E', name: "Napoleon Đi Muộn", title: "Phóng tới chỗ làm lúc 7 giờ 59", r: 'R', el: 'fire', atk: 1828, hp: 1784, factor: 1.12, quote: "Không ai cản được ta!" },
+  { id: 'e46', set: 'E', name: "Van Gogh Đội Nón", title: "Selfie mùa hè", r: 'R', el: 'light', atk: 1965, hp: 1995, factor: 1.01, quote: "Nắng quá, che đầu đã." },
+  { id: 'e47', set: 'E', name: "Quý Ông Tay Đặt Ngực", title: "Khi thề không mở pack nữa", r: 'U', el: 'shadow', atk: 1502, hp: 1306, factor: 1.06, quote: "Ta thề… lần cuối." },
+  { id: 'e48', set: 'E', name: "Vua Béo Kiêu Hãnh", title: "Ngay sau bữa buffet", r: 'U', el: 'fire', atk: 1239, hp: 1517, factor: 1.11, quote: "Vẫn vừa vặn mà." },
+  { id: 'e49', set: 'E', name: "Đôi Vợ Chồng Ngơ Ngác", title: "Ảnh cưới năm 1434", r: 'U', el: 'shadow', atk: 1376, hp: 1328, factor: 1.0, quote: "Cười lên nào… thôi khỏi." },
+  { id: 'e50', set: 'E', name: "Thứ Hai Buồn Bã", title: "Bài tập nhiều hơn thời gian", r: 'U', el: 'shadow', atk: 1513, hp: 1539, factor: 1.05, quote: "Bắt đầu từ đâu bây giờ…", kind: 'scene' },
+  { id: 'e51', set: 'E', name: "Ngủ Quên Giữa Sa Mạc", title: "Sư tử đứng kế bên cũng không dậy", r: 'R', el: 'star', atk: 1850, hp: 1850, factor: 1.1, quote: "Năm phút nữa thôi.", kind: 'scene' },
+  { id: 'e52', set: 'E', name: "Mèo Đen Kiêu Ngạo", title: "Áp phích năm 1896", r: 'SEC', el: 'shadow', atk: 3487, hp: 3361, factor: 1.15, quote: "Sân khấu này là của ta.", full: true },
 ];
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
 
@@ -166,6 +219,7 @@ const COLLECTIONS = {
   B: { id: 'B', name: 'Neon Ronin',       sub: 'Cyber City',      accent: '#ff3fbf', accent2: '#40f0ff', bg: 'linear-gradient(135deg,#0a0f24,#26104a 55%,#06121c)' },
   C: { id: 'C', name: 'Lễ Hội Biển',      sub: 'Summer Festival', accent: '#18a7b5', accent2: '#ff9a3c', bg: 'linear-gradient(135deg,#0b3a4a,#13788a 55%,#062633)' },
   D: { id: 'D', name: 'Linh Thú',          sub: 'Spirit Beasts',  accent: '#4c9a4a', accent2: '#f0b840', bg: 'linear-gradient(135deg,#132a16,#2f6b2c 55%,#0e1f10)' },
+  E: { id: 'E', name: 'Meme Muôn Loài', sub: 'Meme Classics', accent: '#ff8a3d', accent2: '#ffe066', bg: 'linear-gradient(135deg,#3a1a10,#a8452a 55%,#2a0f18)' },
 };
 
 // Mỗi loại pack có cách xếp thẻ cố định (slots theo thứ tự trong pack).
@@ -231,8 +285,24 @@ PACKS.D_legend = {
   style: 'gold',
 };
 
+PACKS.E_basic = {
+  id: 'E_basic', set: 'E', name: 'Booster Meme', price: 60, cover: 'e12',
+  slots: ['C', 'C', 'U', 'C', 'U', 'RARE'],
+  layoutText: '6 thẻ · thẻ hiếm nằm CUỐI',
+  rareOdds: { R: 0.82, SR: 0.14, SEC: 0.04 },
+  style: 'meme',
+};
+PACKS.E_classic = {
+  id: 'E_classic', set: 'E', name: 'Booster Tranh Cổ Meme', price: 140, cover: 'e37',
+  slots: ['U', 'C', 'HOLO', 'U'],
+  layoutText: '4 thẻ · chắc chắn SR+ ở lá 3',
+  rareOdds: { SR: 0.84, SEC: 0.16 },
+  style: 'gold',
+};
+
 const BOXES = {
   A_box: { id: 'A_box', set: 'A', name: 'Hộp Tinh Tú', pack: 'A_basic', count: 12, price: 600, guaranteeSR: 1, text: '12 Booster Tinh Tú · đảm bảo ≥1 SR' },
+  E_box: { id: 'E_box', set: 'E', name: 'Hộp Meme', pack: 'E_basic', count: 10, price: 520, guaranteeSR: 1, text: '10 Booster Meme · đảm bảo ≥1 SR' },
   D_box: { id: 'D_box', set: 'D', name: 'Hộp Linh Thú', pack: 'D_basic', count: 10, price: 560, guaranteeSR: 1, text: '10 Booster Linh Thú · đảm bảo ≥1 SR' },
   C_box: { id: 'C_box', set: 'C', name: 'Hộp Biển Hè', pack: 'C_basic', count: 10, price: 600, guaranteeSR: 1, text: '10 Booster Biển Hè · đảm bảo ≥1 SR' },
   B_box: { id: 'B_box', set: 'B', name: 'Hộp Neon',    pack: 'B_basic', count: 10, price: 520, guaranteeSR: 1, text: '10 Booster Neon · đảm bảo ≥1 SR' },

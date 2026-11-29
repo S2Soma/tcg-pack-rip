@@ -646,6 +646,9 @@ body.drop-on #view::after { content: 'Thả ảnh để tạo pack, hoặc thả
   .new-pill { top: 56px; }
 }
 
+.cm-credit { font-size: 12px; color: var(--mut); line-height: 1.5; }
+.cm-credit a { color: inherit; text-decoration: underline; }
+
 /* ============ LIVESTREAM ============ */
 /* ---- phòng live có chiều sâu: tường (mờ nhẹ) + mặt bàn phối cảnh + đồ vật có bóng + viền tối ---- */
 .lv-room { position: absolute; inset: 0; overflow: hidden; background: #000; }

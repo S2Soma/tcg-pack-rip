@@ -278,6 +278,7 @@ const PACK_STYLE = {
   mono:   { stops: ['#1d2127', '#5b6672', '#e9edf2', '#7d8894', '#1a1d22'], acc: '#e9edf2', back: ['#20252b', '#3a424b'] },
   forest: { stops: ['#10301a', '#3f8f3a', '#f3d77a', '#2f7a38', '#0c2412'], acc: '#f3d77a', back: ['#12301a', '#24552a'] },
   summer: { stops: ['#0a6f86', '#22c3d6', '#fff2c4', '#2bb3c7', '#075569'], acc: '#ffe27a', back: ['#075569', '#0d8aa0'] },
+  meme:   { stops: ['#3a1206', '#ff7a2e', '#ffe066', '#ff5fa2', '#2e0c24'], acc: '#fff3b0', back: ['#3a1430', '#7a2a50'] },
   sunset: { stops: ['#5a1840', '#ff6a3d', '#ffd27a', '#ff4f7a', '#3a1032'], acc: '#fff0c8', back: ['#4a1436', '#8a2a3c'] },
 };
 const FONT = '"Segoe UI", system-ui, -apple-system, Arial, sans-serif';
