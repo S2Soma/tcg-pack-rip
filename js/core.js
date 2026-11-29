@@ -260,7 +260,27 @@ const Sound = (() => {
     g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
     o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + dur);
   }
+  // âm thanh ghi âm thật: giải mã base64 → AudioBuffer (không cần tải file, chạy được cả file://)
+  const bufs = {};
+  function sample(name, vol = 0.9, rate = 1) {
+    const a = ac(); if (!a || typeof SFX_DATA === 'undefined' || !SFX_DATA[name]) return false;
+    const play = b => {
+      const s = a.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
+      const g = a.createGain(); g.gain.value = vol;
+      s.connect(g).connect(a.destination); s.start();
+    };
+    if (bufs[name] instanceof AudioBuffer) { play(bufs[name]); return true; }
+    if (!bufs[name]) {
+      const bin = atob(SFX_DATA[name]), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      bufs[name] = a.decodeAudioData(u8.buffer).then(b => (bufs[name] = b)).catch(() => (bufs[name] = null));
+    }
+    if (bufs[name] && bufs[name].then) bufs[name].then(b => b && play(b));
+    return true;
+  }
   return {
+    // vuốt thẻ: tiếng thật, đổi cao độ nhẹ mỗi lần cho tự nhiên
+    swipe: (strength = 1) => { if (!sample('swipe', 0.75 + 0.25 * Math.min(1, strength), 0.94 + Math.random() * 0.12)) noise(0.12, 3000, 6000, 0.15, 0.7); },
     tear: () => noise(0.07, 2500, 4000, 0.12, 0.8),
     rip: () => noise(0.35, 1800, 5200, 0.3, 0.6),
     snip: () => { noise(0.05, 6000, 7000, 0.35, 4); setTimeout(() => noise(0.05, 5000, 6500, 0.3, 4), 70); },

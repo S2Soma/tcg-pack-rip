@@ -590,7 +590,7 @@ const Reveal = {
   // bay theo hướng (nx, ny) – vector đơn vị
   fling(el, nx, ny, dx = 0, dy = 0) {
     this.anim = true;
-    Sound.flip();
+    Sound.swipe(Math.min(1, Math.hypot(dx, dy) / 200 + 0.4));
     el.classList.add('gone');
     const s = this.fitScale(), far = Math.max(window.innerWidth, window.innerHeight) * 1.1 / s;
     el.style.transition = 'transform .45s cubic-bezier(.25,.6,.35,1), opacity .45s';
