@@ -285,7 +285,6 @@ const Sound = (() => {
     // vuốt thẻ: tiếng thật, đổi cao độ nhẹ mỗi lần cho tự nhiên
     swipe: (strength = 1) => { if (!sample('swipe', 0.26 + 0.14 * Math.min(1, strength), 0.94 + Math.random() * 0.12)) noise(0.12, 3000, 6000, 0.15, 0.7); },
     tear: () => noise(0.07, 2500, 4000, 0.12, 0.8),
-    crinkle: (k = 1) => { noise(0.05, 3500, 7000, 0.05 * k, 0.5); setTimeout(() => noise(0.04, 4200, 8000, 0.035 * k, 0.5), 35); },
     rip: () => noise(0.35, 1800, 5200, 0.3, 0.6),
     snip: () => { noise(0.05, 6000, 7000, 0.35, 4); setTimeout(() => noise(0.05, 5000, 6500, 0.3, 4), 70); },
     flip: () => noise(0.08, 900, 1600, 0.15, 1),

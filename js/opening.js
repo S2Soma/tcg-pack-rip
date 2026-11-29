@@ -269,7 +269,6 @@ const Opening = {
     this.dentAt = [(u - 0.5) * PACK_W, (0.5 - v) * PACK_H];
     this.dentFace = this.flipped() ? -1 : 1;
     ph.dent.t = 0.55;
-    if (ph.dent.x < 0.05) Sound.crinkle && Sound.crinkle(0.5);
   },
   classify(e) {
     const g = this.gest;

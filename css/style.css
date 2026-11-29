@@ -56,6 +56,8 @@ svg { display: block; }
 .hud-right { display: flex; align-items: center; gap: 6px; }
 #money { display: flex; align-items: center; gap: 7px; padding: 5px 12px 5px 8px; border-radius: 20px; background: var(--gold-soft); color: var(--gold); font-variant-numeric: tabular-nums; }
 #money b { font-size: 16px; }
+#money-add { width: 22px; height: 22px; margin-left: 2px; border-radius: 50%; border: 0; background: var(--gold); color: var(--bg); font: 700 16px/22px system-ui, sans-serif; padding: 0; cursor: pointer; display: grid; place-items: center; }
+#money-add:active { transform: scale(.88); }
 .coin { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c2, #e6b543 45%, #a3740f); box-shadow: inset 0 0 0 1.5px rgba(120,80,0,.35); }
 .icon-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--ink-2); }
 .icon-btn:hover { background: var(--surface-2); border-color: var(--line); }

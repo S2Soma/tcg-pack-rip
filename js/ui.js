@@ -11,6 +11,7 @@ const UI = {
     $('#btn-sound').onclick = () => { State.settings.sound = !State.settings.sound; save(); this.syncSound(); };
     $('#btn-reset').innerHTML = ICONS.reset;
     $('#btn-reset').onclick = () => this.confirm('Chơi lại từ đầu? Toàn bộ thẻ, pack và tiền sẽ bị xóa.', resetGame);
+    $('#money-add').onclick = () => { State.money += 1000; save(); updateHUD(); Sound.coin ? Sound.coin() : null; floatText('+1.000', 'var(--gold)'); };
     $('#btn-theme').onclick = () => { State.settings.theme = this.theme() === 'dark' ? 'light' : 'dark'; save(); this.applyTheme(); };
     try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.applyTheme()); } catch (e) {}
     this.applyTheme();
