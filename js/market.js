@@ -124,7 +124,7 @@ const Social = {
   npcPost(t = Date.now(), silent) {
     const npc = npcGen();
     const n = randi(1, 3);
-    const pool = CARDS.slice();
+    const pool = CARDS.filter(c => !c.custom);
     const items = [];
     for (let i = 0; i < n; i++) {
       const c = pool.splice(randi(0, pool.length - 1), 1)[0];
@@ -197,7 +197,7 @@ const Social = {
     const items = p.items.filter(it => it.left > 0);
     if (!items.length) return;
     const it = pick(items), mine = CARD_BY_ID[it.cid], V = marketValue(it.cid);
-    const cands = CARDS.filter(c => c.id !== it.cid && marketValue(c.id) > V * 0.4 && marketValue(c.id) < V * 2.6);
+    const cands = CARDS.filter(c => !c.custom && c.id !== it.cid && marketValue(c.id) > V * 0.4 && marketValue(c.id) < V * 2.6);
     if (!cands.length) return;
     const theirs = pick(cands), VX = marketValue(theirs.id);
     const cash = Math.abs(VX - V) <= Math.max(4, V * 0.15) ? 0 : VX < V ? Math.round((V - VX) * rand(0.5, 1)) : -Math.round((VX - V) * rand(0.6, 1));
@@ -616,7 +616,7 @@ const Composer = {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'cp-card' + (sel.has(id) ? ' on' : '');
-        b.style.backgroundImage = `url('assets/cards/${id}.webp')`;
+        b.style.backgroundImage = `url('${cardArt(id)}')`;
         b.innerHTML = `<span class="tag r-${c.r}">${c.r}</span><b>×${A.get(id)}</b><em>${esc(c.name)}</em>`;
         b.onclick = () => { if (sel.has(id)) sel.delete(id); else sel.set(id, { qty: 1, price: marketValue(id) }); drawPick(); drawSel(); };
         pickBox.appendChild(b);
@@ -628,7 +628,7 @@ const Composer = {
         const c = CARD_BY_ID[id], max = A.get(id);
         const row = document.createElement('div');
         row.className = 'cp-row';
-        row.innerHTML = `<div class="thumb r-${c.r}" style="background-image:url('assets/cards/${id}.webp')"></div>
+        row.innerHTML = `<div class="thumb r-${c.r}" style="background-image:url('${cardArt(id)}')"></div>
           <div class="cp-nm"><b>${esc(c.name)}</b><small>Giá gợi ý ${fmt(marketValue(id))} xu</small></div>
           <div class="stepper"><button type="button" data-d="-1">−</button><span>${s.qty}</span><button type="button" data-d="1">+</button></div>
           <label class="cp-price"><input type="number" min="1" value="${s.price}"><small>xu/lá</small></label>

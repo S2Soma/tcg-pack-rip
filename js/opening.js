@@ -19,6 +19,11 @@ function generatePack(type, forceSR) {
     if (slot === 'RARE') r = rollRarity(P.rareOdds, forceSR);
     else if (slot === 'HOLO') r = rollRarity(P.rareOdds, true);
     let pool = CARDS.filter(c => c.set === P.set && c.r === r);
+    if (!pool.length) { // pack tự tạo có thể thiếu một độ hiếm: lấy độ hiếm gần nhất
+      const all = CARDS.filter(c => c.set === P.set), o = RARITY[r].order;
+      const d = Math.min(...all.map(c => Math.abs(RARITY[c.r].order - o)));
+      pool = all.filter(c => Math.abs(RARITY[c.r].order - o) === d);
+    }
     const fresh = pool.filter(c => !used.has(c.id));
     if (fresh.length) pool = fresh;
     const c = pick(pool);
@@ -109,7 +114,7 @@ const Opening = {
     this.canvas.style.display = '';
     this.hint();
     this.bind();
-    PackArt.load().then(() => {
+    PackArt.need(this.type).then(() => {
       this.texF = this.R.texture(() => PackArt.front(this.type), 'f' + this.type);
       this.texB = this.R.texture(() => PackArt.back(this.type), 'b' + this.type);
       cancelAnimationFrame(this.raf);

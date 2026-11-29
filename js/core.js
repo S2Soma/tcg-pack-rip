@@ -27,6 +27,7 @@ const ICONS = {
   moon: _svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
   sound: _svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
   mute: _svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'),
+  download: _svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   help: _svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>'),
   plus: _svg('<path d="M12 5v14M5 12h14"/>'),
   heart: _svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
@@ -140,7 +141,7 @@ function cardEl(inst, opts = {}) {
   const wrap = document.createElement('div');
   wrap.className = `card r-${c.r} set-${c.set} k-${c.kind || 'char'} ${opts.size ? 'sz-' + opts.size : ''} ${c.full ? 'full' : ''} ${inst.cut ? 'is-cut' : ''}`;
   wrap.dataset.uid = inst.uid || '';
-  const art = `assets/cards/${c.id}.webp`;
+  const art = cardArt(c.id);
   const stars = '★'.repeat(R.order + 1);
   const face = `
     <div class="card-face">
@@ -153,11 +154,11 @@ function cardEl(inst, opts = {}) {
       </div>
       <div class="info">
         <div class="ttl">${esc(c.title)}</div>
-        <div class="qt">“${esc(c.quote)}”</div>
+        <div class="qt">${c.quote ? `“${esc(c.quote)}”` : ""}</div>
         <div class="st">${c.kind === 'item' ? `<span>ATK <b>+${c.atk}</b></span><span class="stars">${stars}</span><span>HP <b>+${c.hp}</b></span>`
           : c.kind === 'scene' ? `<span class="kind-lb">Bối cảnh</span><span class="stars">${stars}</span>`
           : `<span>ATK <b>${c.atk}</b></span><span class="stars">${stars}</span><span>HP <b>${c.hp}</b></span>`}</div>
-        <div class="foot"><span>${COLLECTIONS[c.set].name}</span><span>${c.id.toUpperCase()}</span></div>
+        <div class="foot"><span>${COLLECTIONS[c.set].name}</span><span>${c.custom ? '#' + (parseInt(c.id.split('_').pop(), 36) + 1) : c.id.toUpperCase()}</span></div>
       </div>
       <div class="holo"></div>
       <div class="glare"></div>
@@ -167,6 +168,9 @@ function cardEl(inst, opts = {}) {
   if (opts.tilt !== false) attachTilt(wrap);
   return wrap;
 }
+
+// ảnh của thẻ: thẻ tự tạo dùng ảnh nhúng sẵn, thẻ gốc dùng file trong assets
+function cardArt(id) { const c = CARD_BY_ID[id]; return (c && c.img) || `assets/cards/${id}.webp`; }
 
 // Thẻ bị kéo cắt: tách 2 mảnh theo đường cắt
 function applyCut(wrap, cut) {

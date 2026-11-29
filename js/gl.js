@@ -251,6 +251,7 @@ const PACK_STYLE = {
   gold:   { stops: ['#6a4300', '#ffcf4a', '#fff4c0', '#ffb21a', '#5a3400'], acc: '#fff2c0', back: ['#5a3a00', '#a77310'] },
   neon:   { stops: ['#12082e', '#ff3fbf', '#40f0ff', '#ff3fbf', '#12082e'], acc: '#40f0ff', back: ['#110a28', '#2a0f48'] },
   cyan:   { stops: ['#032a3a', '#40f0ff', '#e8ffff', '#3a6bff', '#071240'], acc: '#e8ffff', back: ['#06243a', '#0a3f60'] },
+  mono:   { stops: ['#1d2127', '#5b6672', '#e9edf2', '#7d8894', '#1a1d22'], acc: '#e9edf2', back: ['#20252b', '#3a424b'] },
   summer: { stops: ['#0a6f86', '#22c3d6', '#fff2c4', '#2bb3c7', '#075569'], acc: '#ffe27a', back: ['#075569', '#0d8aa0'] },
   sunset: { stops: ['#5a1840', '#ff6a3d', '#ffd27a', '#ff4f7a', '#3a1032'], acc: '#fff0c8', back: ['#4a1436', '#8a2a3c'] },
 };
@@ -438,9 +439,21 @@ const PackArt = {
     this._snapR.packMeshB = this._snapR.mesh(packGeom(-1));
     return this._snapR;
   },
+  // nạp ảnh bìa (kể cả ảnh của pack tự tạo) trước khi vẽ texture
+  async need(type) {
+    await this.load();
+    const P = PACKS[type]; if (!P || this.imgs[P.cover]) return;
+    const src = (CARD_BY_ID[P.cover] && CARD_BY_ID[P.cover].img); if (!src) return;
+    await new Promise(res => { const im = new Image(); im.onload = () => { this.imgs[P.cover] = im; res(); }; im.onerror = res; im.src = src; });
+  },
+  forget(type) {
+    delete this.snaps[type];
+    const P = PACKS[type]; if (P) delete this.imgs[P.cover];
+    [this._snapR, typeof Opening !== 'undefined' && Opening.R].forEach(R => { if (R) { R.texCache.delete('f' + type); R.texCache.delete('b' + type); } });
+  },
   async packImg(type) {
     if (this.snaps[type]) return this.snaps[type];
-    await this.load();
+    await this.need(type);
     if (!GLR.supported) return '';
     const R = this.snapRenderer();
     const c = R.canvas; c.style.width = '300px'; c.style.height = '440px'; c.width = 300; c.height = 440;
