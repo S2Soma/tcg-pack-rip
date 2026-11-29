@@ -39,7 +39,7 @@ const UI = {
     const v = $('#view');
     v.innerHTML = '';
     v.className = 'view v-' + this.tab;
-    ({ shop: () => this.renderShop(v), open: () => this.renderInventory(v), binder: () => this.renderBinder(v), market: () => this.renderMarket(v), log: () => this.renderLog(v) }[this.tab])();
+    ({ shop: () => this.renderShop(v), open: () => this.renderInventory(v), binder: () => this.renderBinder(v), market: () => Feed.render(v), log: () => this.renderLog(v) }[this.tab])();
   },
 
   // ---------------- Cửa hàng ----------------
@@ -183,201 +183,17 @@ const UI = {
       const row = document.createElement('div');
       row.className = 'cm-row';
       const listed = isListed(x.uid);
-      row.innerHTML = `<span>${x.cut ? '✂ Bị cắt (0 xu)' : listed ? '📢 Đang đăng' : '✓ Nguyên vẹn'}${x.from ? ` · từ ${esc(x.from)}` : ''}</span>
-        <span class="acts">${!x.cut && !listed ? '<button class="btn sm" data-a="sell">Bán</button><button class="btn sm" data-a="trade">Đổi</button>' : ''}
+      row.innerHTML = `<span>${x.cut ? '✂ Bị cắt (0 xu)' : listed ? 'Đang đăng bán' : '✓ Nguyên vẹn'}${x.from ? ` · từ ${esc(x.from)}` : ''}</span>
+        <span class="acts">${!x.cut && !listed ? '<button class="btn sm gold" data-a="sell">Đăng bán</button>' : ''}
         ${!listed ? `<button class="btn sm ghost" data-a="quick">${x.cut ? 'Vứt bỏ' : 'Bán nhanh ' + Math.floor(marketValue(x.id) * 0.4) + ' xu'}</button>` : ''}</span>`;
       row.onclick = e => {
         const a = e.target.dataset.a; if (!a) return;
         this.closeModal();
-        if (a === 'sell') this.sellModal(x.uid);
-        if (a === 'trade') this.tradeModal(x.uid);
+        if (a === 'sell') Composer.open(x.id);
         if (a === 'quick') { quickSell(x.uid); this.render(); }
       };
       lst.appendChild(row);
     });
-  },
-
-  // ---------------- Chợ ----------------
-  renderMarket(v) {
-    v.innerHTML = `<h2>Chợ giao dịch</h2><p class="sub">Đăng bán hoặc trao đổi thẻ nguyên vẹn. Người chơi NPC sẽ ghé vào trả giá hoặc đề xuất đổi – bạn quyết định chốt hay không.</p>
-      <div class="mk-cols"><div class="mk-left"><h3>Thẻ của bạn</h3><div class="mk-filter">
-        <select id="mk-sort"><option value="val">Giá trị cao → thấp</option><option value="new">Mới nhận</option><option value="set">Theo bộ</option></select>
-      </div><div class="mk-mine"></div></div>
-      <div class="mk-right"><h3>Tin đăng của bạn</h3><div class="mk-listings"></div></div></div>`;
-    $('#mk-sort', v).value = this.mkSort || 'val';
-    $('#mk-sort', v).onchange = e => { this.mkSort = e.target.value; this.renderMine(); };
-    this.renderMine();
-    this.renderMarketListings();
-  },
-  renderMine() {
-    const box = $('.mk-mine');
-    if (!box) return;
-    let list = State.cards.filter(c => !isListed(c.uid));
-    const s = this.mkSort || 'val';
-    if (s === 'val') list.sort((a, b) => instValue(b) - instValue(a));
-    if (s === 'new') list.sort((a, b) => (b.got || 0) - (a.got || 0));
-    if (s === 'set') list.sort((a, b) => a.id.localeCompare(b.id));
-    if (!list.length) { box.innerHTML = '<div class="empty sm">Không có thẻ nào để đăng. Mở thêm pack nhé!</div>'; return; }
-    box.innerHTML = '';
-    list.forEach(inst => {
-      const c = CARD_BY_ID[inst.id];
-      const row = document.createElement('div');
-      row.className = 'mk-row' + (inst.cut ? ' cut' : '');
-      row.innerHTML = `<div class="thumb r-${c.r}" style="background-image:url('assets/cards/${c.id}.webp')">${inst.cut ? '<i>✂</i>' : ''}</div>
-        <div class="mk-nm"><b>${esc(c.name)}</b> <span class="tag r-${c.r}">${c.r}</span><small>${esc(c.title)}</small></div>
-        <div class="mk-v">${inst.cut ? '<s>' + fmt(marketValue(c.id)) + '</s> 0' : fmt(marketValue(c.id))} xu</div>
-        <div class="acts">${inst.cut ? '<button class="btn sm ghost" data-a="quick">Vứt bỏ</button>' : `<button class="btn sm gold" data-a="sell">Bán</button><button class="btn sm" data-a="trade">Đổi</button><button class="btn sm ghost" data-a="quick" title="Bán ngay cho cửa hàng 40% giá">⚡${Math.floor(marketValue(c.id) * 0.4)}</button>`}</div>`;
-      row.onclick = e => {
-        const a = e.target.dataset.a;
-        if (!a) { this.cardModal(inst.uid); return; }
-        if (a === 'sell') this.sellModal(inst.uid);
-        if (a === 'trade') this.tradeModal(inst.uid);
-        if (a === 'quick') { quickSell(inst.uid); this.renderMine(); }
-      };
-      box.appendChild(row);
-    });
-  },
-  renderMarketListings() {
-    const box = $('.mk-listings');
-    if (!box) return;
-    if (!State.listings.length) { box.innerHTML = '<div class="empty sm">Chưa có tin đăng nào. Chọn “Bán” hoặc “Đổi” ở cột bên trái.</div>'; return; }
-    box.innerHTML = '';
-    State.listings.slice().reverse().forEach(l => {
-      const inst = instByUid(l.cardUid);
-      if (!inst) return;
-      const c = CARD_BY_ID[inst.id];
-      const V = marketValue(c.id);
-      const el = document.createElement('div');
-      el.className = 'listing ' + l.kind;
-      const wantTxt = l.kind === 'trade' ? wantText(l.want) : '';
-      el.innerHTML = `<div class="l-head">
-          <div class="thumb r-${c.r}" style="background-image:url('assets/cards/${c.id}.webp')"></div>
-          <div class="l-info"><b>${esc(c.name)}</b> <span class="tag r-${c.r}">${c.r}</span><br>
-          ${l.kind === 'sell' ? `<span class="l-kind sell">BÁN</span> giá <b>${fmt(l.price)} xu</b> <small>(thị trường ${fmt(V)})</small>` : `<span class="l-kind trade">ĐỔI</span> muốn: <b>${esc(wantTxt)}</b>`}</div>
-          <div class="l-acts">${l.kind === 'sell' ? '<button class="btn sm ghost" data-a="edit">Sửa giá</button>' : ''}<button class="btn sm ghost" data-a="del">Gỡ tin</button></div>
-        </div>
-        <div class="offers">${l.offers.length ? '' : `<div class="waiting"><i></i><i></i><i></i> Đang chờ người mua ghé xem...</div>`}</div>`;
-      $('.l-acts', el).onclick = e => {
-        const a = e.target.dataset.a;
-        if (a === 'del') { removeListing(l.uid); this.renderMarket($('#view')); }
-        if (a === 'edit') this.sellModal(inst.uid, l);
-      };
-      const offs = $('.offers', el);
-      l.offers.forEach(o => offs.appendChild(this.offerEl(l, o)));
-      box.appendChild(el);
-    });
-  },
-  offerEl(l, o) {
-    const el = document.createElement('div');
-    el.className = 'offer';
-    el.dataset.exp = o.exp; el.dataset.t = o.t;
-    const T = NPC_TYPES[o.npc.type];
-    let deal = '';
-    if (o.kind === 'buy') deal = `<div class="deal">Trả <b>${fmt(o.price)} xu</b>${o.price >= l.price ? ' <span class="good">= giá bạn đặt</span>' : ''}</div>`;
-    else {
-      const tc = CARD_BY_ID[o.card];
-      deal = `<div class="deal trade-deal">
-        <div class="thumb sm r-${tc.r}" style="background-image:url('assets/cards/${tc.id}.webp')"></div>
-        <div>Đưa: <b>${esc(tc.name)}</b> <span class="tag r-${tc.r}">${tc.r}</span> <small>(${fmt(marketValue(tc.id))} xu)</small>
-        ${o.cash > 0 ? `<br><span class="good">+ họ bù ${fmt(o.cash)} xu</span>` : ''}${o.cash < 0 ? `<br><span class="bad">bạn bù ${fmt(-o.cash)} xu</span>` : ''}
-        ${o.extra ? `<br><span class="bad">+ bạn gửi kèm ${esc(CARD_BY_ID[o.extraId].name)} (${CARD_BY_ID[o.extraId].r})</span>` : ''}
-        ${o.matches && !o.cash && !o.extra ? '<br><span class="good">✓ Đúng yêu cầu – đổi ngay</span>' : ''}</div></div>`;
-    }
-    el.innerHTML = `<div class="npc"><span class="av" style="--h:${o.npc.hue}">${esc(o.npc.name[0])}</span><div><b>${esc(o.npc.name)}</b><small>${T.label}</small></div></div>
-      <div class="msg">“${esc(o.msg)}”</div>${deal}
-      <div class="o-acts"><button class="btn sm gold" data-a="ok">${o.kind === 'buy' ? 'Chốt đơn' : 'Đồng ý đổi'}</button>${o.kind === 'buy' && o.price < l.price ? '<button class="btn sm" data-a="counter">Mặc cả</button>' : ''}<button class="btn sm ghost" data-a="no">Từ chối</button></div>
-      <div class="timer"><i></i></div>`;
-    el.onclick = e => {
-      const a = e.target.dataset.a;
-      if (a === 'ok') Market.accept(l.uid, o.id);
-      if (a === 'no') Market.decline(l.uid, o.id);
-      if (a === 'counter') this.counterModal(l, o);
-    };
-    this.setTimer(el);
-    return el;
-  },
-  setTimer(el) {
-    const exp = +el.dataset.exp, t = +el.dataset.t;
-    const left = Math.max(0, exp - Date.now());
-    const tot = Math.max(1, exp - t);
-    const bar = $('.timer i', el);
-    if (bar) bar.style.width = (left / tot * 100) + '%';
-  },
-  updateOfferTimers() { $$('.offer').forEach(el => this.setTimer(el)); },
-
-  sellModal(cardUid, listing) {
-    const inst = instByUid(cardUid);
-    const c = CARD_BY_ID[inst.id];
-    const V = marketValue(c.id);
-    const cur = listing ? listing.price : V;
-    const m = this.modal(`<div class="cm"><div class="cm-card"></div><div class="cm-info">
-      <h3>${listing ? 'Sửa giá' : 'Đăng bán'}: ${esc(c.name)}</h3>
-      <p>Giá mặc định (thị trường): <b>${fmt(V)} xu</b></p>
-      <label class="price-in">Giá bán <input type="number" id="sl-price" min="1" step="1" value="${cur}"> xu</label>
-      <input type="range" id="sl-range" min="${Math.max(1, Math.round(V * 0.3))}" max="${Math.round(V * 3)}" value="${cur}">
-      <div class="sl-quick"><button data-m="0.8">-20%</button><button data-m="1">Mặc định</button><button data-m="1.2">+20%</button><button data-m="1.5">+50%</button><button data-m="2">×2</button></div>
-      <p class="sl-hint" id="sl-hint"></p>
-      <div class="sum-btns"><button class="btn gold" id="sl-ok">${listing ? 'Lưu giá' : 'Đăng bán'}</button><button class="btn ghost" id="sl-cancel">Hủy</button></div>
-    </div></div>`);
-    $('.cm-card', m).appendChild(cardEl(inst, { size: 'lg' }));
-    const pin = $('#sl-price', m), rng = $('#sl-range', m);
-    const hint = () => {
-      const r = (+pin.value || 0) / V;
-      $('#sl-hint', m).textContent = r <= 0.85 ? 'Giá rẻ – người mua sẽ đến rất nhanh.' : r <= 1.1 ? 'Giá hợp lý – sẽ có nhiều người trả giá.' : r <= 1.5 ? 'Giá cao – chỉ nhà sưu tầm và fan cứng chịu mua.' : 'Giá rất cao – hiếm ai chịu trả, bạn có thể phải chờ lâu.';
-    };
-    pin.oninput = () => { rng.value = pin.value; hint(); };
-    rng.oninput = () => { pin.value = rng.value; hint(); };
-    $$('.sl-quick button', m).forEach(b => b.onclick = () => { pin.value = Math.max(1, Math.round(V * +b.dataset.m)); rng.value = pin.value; hint(); });
-    hint();
-    $('#sl-cancel', m).onclick = () => this.closeModal();
-    $('#sl-ok', m).onclick = () => {
-      const p = Math.round(+pin.value);
-      if (!(p >= 1)) return toast('Giá không hợp lệ.', 'warn');
-      if (listing) { listing.price = p; listing.offers = listing.offers.filter(o => o.kind !== 'buy' || o.price <= p); save(); }
-      else createListing(cardUid, 'sell', { price: p });
-      this.closeModal();
-      if (this.tab !== 'market') this.go('market'); else this.render();
-    };
-  },
-  tradeModal(cardUid) {
-    const inst = instByUid(cardUid);
-    const c = CARD_BY_ID[inst.id];
-    const opts = CARDS.filter(x => x.id !== c.id).map(x => `<option value="${x.id}">${esc(x.name)} – ${esc(x.title)} (${x.r})</option>`).join('');
-    const m = this.modal(`<div class="cm"><div class="cm-card"></div><div class="cm-info">
-      <h3>Đăng trao đổi: ${esc(c.name)}</h3>
-      <p>Giá trị: <b>${fmt(marketValue(c.id))} xu</b>. NPC sẽ đề xuất thẻ của họ, có thể kèm điều kiện.</p>
-      <label class="radio"><input type="radio" name="tw" value="any" checked> Nhận mọi đề xuất</label>
-      <label class="radio"><input type="radio" name="tw" value="set"> Chỉ thẻ thuộc bộ <select id="tw-set">${Object.values(COLLECTIONS).map(C => `<option value="${C.id}">${esc(C.name)}</option>`).join('')}</select></label>
-      <label class="radio"><input type="radio" name="tw" value="rarity"> Độ hiếm từ <select id="tw-r">${['U', 'R', 'SR', 'SEC'].map(r => `<option value="${r}">${RARITY[r].name} (${r})</option>`).join('')}</select> trở lên</label>
-      <label class="radio"><input type="radio" name="tw" value="card"> Đúng lá <select id="tw-card">${opts}</select></label>
-      <div class="sum-btns"><button class="btn gold" id="tw-ok">Đăng trao đổi</button><button class="btn ghost" id="tw-cancel">Hủy</button></div>
-    </div></div>`);
-    $('.cm-card', m).appendChild(cardEl(inst, { size: 'lg' }));
-    $('#tw-cancel', m).onclick = () => this.closeModal();
-    $('#tw-ok', m).onclick = () => {
-      const mode = $('input[name=tw]:checked', m).value;
-      const want = { mode };
-      if (mode === 'set') want.set = $('#tw-set', m).value;
-      if (mode === 'rarity') want.r = $('#tw-r', m).value;
-      if (mode === 'card') want.id = $('#tw-card', m).value;
-      createListing(cardUid, 'trade', { want });
-      this.closeModal();
-      if (this.tab !== 'market') this.go('market'); else this.render();
-    };
-  },
-  counterModal(l, o) {
-    const m = this.modal(`<div class="cm-info narrow"><h3>Mặc cả với ${esc(o.npc.name)}</h3>
-      <p>Họ trả <b>${fmt(o.price)} xu</b>, bạn đặt <b>${fmt(l.price)} xu</b>.</p>
-      <label class="price-in">Giá đề nghị <input type="number" id="ct-p" value="${Math.round((o.price + l.price) / 2)}"> xu</label>
-      <div class="sum-btns"><button class="btn gold" id="ct-ok">Gửi</button><button class="btn ghost" id="ct-no">Hủy</button></div></div>`);
-    $('#ct-no', m).onclick = () => this.closeModal();
-    $('#ct-ok', m).onclick = () => { const p = +$('#ct-p', m).value; this.closeModal(); if (p > 0) Market.counter(l.uid, o.id, p); };
-  },
-  showGot(inst) {
-    const c = CARD_BY_ID[inst.id];
-    const m = this.modal(`<div class="cm got"><div class="cm-card"></div><div class="cm-info"><h3>Đổi thành công!</h3><p>Bạn nhận được <b>${esc(c.name)}</b> – ${esc(c.title)} từ ${esc(inst.from)}.</p><button class="btn gold" id="got-ok">Tuyệt!</button></div></div>`);
-    $('.cm-card', m).appendChild(cardEl(inst, { size: 'lg' }));
-    $('#got-ok', m).onclick = () => this.closeModal();
   },
 
   // ---------------- Nhật ký ----------------
@@ -410,7 +226,7 @@ const UI = {
   },
   closeModal() {
     $$('.modal-ov').forEach(m => m.remove());
-    if (this.modalOpen) { this.modalOpen = false; if (this.tab === 'market') this.renderMarketListings(); }
+    this.modalOpen = false;
   },
   confirm(msg, fn) {
     const m = this.modal(`<div class="cm-info narrow"><h3>Xác nhận</h3><p>${esc(msg)}</p><div class="sum-btns"><button class="btn gold" id="cf-ok">Đồng ý</button><button class="btn ghost" id="cf-no">Hủy</button></div></div>`);
@@ -438,6 +254,6 @@ window.addEventListener('DOMContentLoaded', () => {
     save();
   }
   UI.init();
-  Market.start();
+  Social.start();
   if (!had) setTimeout(() => toast('Quà tân thủ: 2 pack miễn phí trong mục <b>Mở pack</b>.', 'gold'), 600);
 });

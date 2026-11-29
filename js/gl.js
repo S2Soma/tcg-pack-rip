@@ -20,6 +20,13 @@ const M4 = {
   RX(a) { const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; },
   RY(a) { const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
   RZ(a) { const m = M4.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; },
+  RA(ax, a) { // xoay quanh trục đơn vị ax
+    const [x, y, z] = ax, c = Math.cos(a), s = Math.sin(a), t = 1 - c, m = M4.id();
+    m[0] = t * x * x + c; m[1] = t * x * y + s * z; m[2] = t * x * z - s * y;
+    m[4] = t * x * y - s * z; m[5] = t * y * y + c; m[6] = t * y * z + s * x;
+    m[8] = t * x * z + s * y; m[9] = t * y * z - s * x; m[10] = t * z * z + c;
+    return m;
+  },
   persp(fovy, asp, n, f) {
     const t = 1 / Math.tan(fovy / 2), m = new Float32Array(16);
     m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f);
@@ -64,7 +71,11 @@ bool inPiece(vec2 uv){
     return (bot ? uv.y > ty : uv.y < ty) && s; }
   if (uClipMode == 2) { bool left = uClip.z < 0.0;
     float tx = (left ? 1.0 - uClip.x : uClip.x) + zig(uv.y, 60.0) * 0.022;
-    return (left ? uv.x < tx : uv.x > tx) && uv.y < uClip.y; }
+    bool span = uClip.w > 0.5 ? uv.y > 1.0 - uClip.y : uv.y < uClip.y;
+    return (left ? uv.x < tx : uv.x > tx) && span; }
+  if (uClipMode == 5) { float sx = uClip.x < 0.5 ? 1.0 : -1.0; float sy = uClip.y < 0.5 ? 1.0 : -1.0;
+    float d = sx * (uv.x - uClip.x) + sy * (uv.y - uClip.y) * 1.62;
+    return d < uClip.z + zig(uv.x * 0.7 - uv.y * 0.7 * sx * sy, 55.0) * 0.03; }
   if (uClipMode == 3) { return uClip.x > 0.0 ? uv.x > 0.5 : uv.x < 0.5; }
   if (uClipMode == 4) { float lv = uClip.x + uClip.y * uv.x + zig(uv.x, 70.0) * 0.004; return uClip.z > 0.0 ? uv.y < lv : uv.y > lv; }
   return false;
@@ -79,7 +90,7 @@ void main(){
   vec3 V = normalize(uCam - vW);
   vec3 L1 = normalize(vec3(-0.45, 0.65, 1.0));
   vec3 L2 = normalize(vec3(0.9, -0.1, 0.5));
-  float d = 0.42 + 0.58 * max(dot(n, L1), 0.0) + 0.18 * max(dot(n, L2), 0.0);
+  float d = 0.58 + 0.46 * max(dot(n, L1), 0.0) + 0.22 * max(dot(n, L2), 0.0);
   float s1 = pow(max(dot(n, normalize(L1 + V)), 0.0), 46.0);
   float s2 = pow(max(dot(n, normalize(L2 + V)), 0.0), 16.0);
   float f = dot(n, vec3(0.7, 0.35, 0.0)) * 1.6 + dot(V, n) * 0.6;
@@ -182,15 +193,17 @@ GLR.supported = (() => { try { const c = document.createElement('canvas'); retur
 const PACK_W = 1, PACK_H = 1.62, PACK_PUFF = 0.13, CRIMP = 0.085;
 const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
 function packZ(u, v) {
-  const t = smooth(CRIMP, CRIMP + 0.16, v) * smooth(1 - CRIMP, 1 - CRIMP - 0.16, v);
-  const s = Math.pow(Math.sin(Math.PI * u), 0.55);
-  let z = PACK_PUFF * s * t;
+  // mép răng cưa dẹt; ngay sau mép là phồng gần hết cỡ để 2 đầu pack không bị bóp nhọn
+  const t = smooth(CRIMP - 0.005, CRIMP + 0.055, v) * smooth(1 - CRIMP + 0.005, 1 - CRIMP - 0.055, v);
+  const s = Math.pow(Math.sin(Math.PI * u), 0.38);
+  const body = 0.82 + 0.18 * Math.sin(Math.PI * clamp((v - CRIMP) / (1 - 2 * CRIMP), 0, 1)); // giữa phồng hơn chút
+  let z = PACK_PUFF * s * t * body;
   z += 0.004 * Math.sin(u * 19 + v * 7) * Math.sin(v * 27 + 1.3) * t; // nếp nhăn nhẹ của vỏ foil
-  return z + 0.002;
+  return z + 0.003;
 }
 // side = 1 mặt trước (z dương), -1 mặt sau
 function packGeom(side) {
-  const NU = 34, NV = 58;
+  const NU = 36, NV = 84;
   const pos = [], nor = [], uv = [], idx = [];
   const P = (u, v) => [(u - 0.5) * PACK_W, (0.5 - v) * PACK_H, side * packZ(u, v)];
   const e = 0.004;

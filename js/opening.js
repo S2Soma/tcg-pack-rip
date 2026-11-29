@@ -80,6 +80,7 @@ const Opening = {
       <div class="os-bottom" id="os-bottom">
         <button class="tool" id="os-flip">${ICONS.flip}<span>Lật</span></button>
         <button class="tool" id="os-scissors">${ICONS.scissors}<span>Kéo</span></button>
+        <button class="tool" id="os-help">${ICONS.help}<span>Cách xé</span></button>
       </div>
       <div class="rv-row" id="rv-row"></div>`;
     document.body.classList.add('opening');
@@ -94,6 +95,8 @@ const Opening = {
       this.scene.classList.toggle('scissors', this.scissors);
       this.hint();
     };
+
+    $('#os-help').onclick = () => showTearGuide();
 
     if (!this.ensureGL()) {
       this.cards = this.makeCards(); this.commit();
@@ -135,8 +138,8 @@ const Opening = {
     if (this.phase !== 'idle') { h.textContent = ''; return; }
     if (this.scissors) h.textContent = 'Kéo một đường cắt ngang qua pack. Cắt ở mép răng cưa thì an toàn, cắt vào thân pack thì cắt luôn cả thẻ.';
     else if (this.tear) h.textContent = 'Kéo tiếp để xé hết.';
-    else if (this.flipped()) h.textContent = 'Mặt sau: kéo từ đường dán ở giữa sang một bên để bóc. Vuốt ngang ngoài pack để xoay, vuốt mạnh để lật lại.';
-    else h.textContent = 'Vuốt ngang để xoay, vuốt mạnh để lật mặt. Kéo cắt qua mép răng cưa (trên hoặc dưới) để xé ngang, kéo dọc mép bên từ góc trên để xé dọc.';
+    else if (this.flipped()) h.textContent = 'Mặt sau · kéo từ đường dán giữa sang một bên để bóc · vẫn xé được mép và góc như mặt trước';
+    else h.textContent = 'Vuốt ngang để xoay, vuốt mạnh để lật · xé bằng cách kéo từ mép/góc vào trong (bấm "Cách xé" để xem)';
   },
 
   // ---- toạ độ ----
@@ -208,26 +211,32 @@ const Opening = {
   classify(e) {
     const g = this.gest;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
-    if (Math.hypot(dx, dy) < 8) return;
-    const { u } = this.rel(e);
-    const du = u - g.u0, u0 = g.u0, v0 = g.v0;
-    const horiz = Math.abs(dx) > Math.abs(dy) * 1.2;
+    if (Math.hypot(dx, dy) < 10) return;
+    const { u, v } = this.rel(e);
+    const du = u - g.u0, dv = v - g.v0, u0 = g.u0, v0 = g.v0;
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    const horiz = ax > ay * 1.7, vert = ay > ax * 1.7, diag = !horiz && !vert;
     g.kind = 'rotate';
     if (!this.facing()) return;
+    const nearL = u0 < 0.2 && u0 > -0.6, nearR = u0 > 0.8 && u0 < 1.6;
+    const nearT = v0 < 0.18 && v0 > -0.4, nearB = v0 > 0.82 && v0 < 1.4;
     if (horiz) {
-      const { v } = this.rel(e);
-      const inTop = x => x > -0.07 && x < 0.13, inBot = x => x > 0.87 && x < 1.07;
+      const inTop = x => x > -0.09 && x < 0.15, inBot = x => x > 0.85 && x < 1.09;
       const top = inTop(v0) && inTop(v), bot = inBot(v0) && inBot(v);
-      const edge = u0 < 0.15 || u0 > 0.85;
       const inward = (u0 < 0.5 && du > 0) || (u0 > 0.5 && du < 0);
-      if ((top || bot) && edge && inward && u0 > -1.2 && u0 < 2.2) {
+      if ((top || bot) && (nearL || nearR) && inward) {
         this.tear = { kind: 'tearH', dir: u0 < 0.5 ? 1 : -1, bottom: bot && !top, p: 0 };
-      } else if (this.flipped() && Math.abs(u0 - 0.5) < 0.15 && v0 > 0.08 && v0 < 0.92) {
+      } else if (this.flipped() && Math.abs(u0 - 0.5) < 0.16 && v0 > 0.08 && v0 < 0.92) {
         this.tear = { kind: 'back', side: du > 0 ? 1 : -1, p: 0, su: u0 };
       }
-    } else if (dy > 0 && v0 > -0.3 && v0 < 0.2) {
-      if (u0 > 0.78 && u0 < 1.35) this.tear = { kind: 'tearV', side: 1, p: 0 };
-      else if (u0 < 0.22 && u0 > -0.35) this.tear = { kind: 'tearV', side: -1, p: 0 };
+    } else if (vert) {
+      if ((nearL || nearR) && ((nearT && dv > 0) || (nearB && dv < 0))) {
+        this.tear = { kind: 'tearV', side: nearR ? 1 : -1, fromBottom: nearB && dv < 0, p: 0 };
+      }
+    } else if (diag && (nearL || nearR) && (nearT || nearB)) {
+      const cu = nearL ? 0 : 1, cv = nearT ? 0 : 1;
+      const inward = (cu === 0 ? du > 0 : du < 0) && (cv === 0 ? dv > 0 : dv < 0);
+      if (inward) this.tear = { kind: 'corner', cu, cv, p: 0 };
     }
     if (this.tear) { g.kind = 'tear'; this.rotTarget = nearFace(this.rotTarget); this.hint(); }
   },
@@ -273,7 +282,8 @@ const Opening = {
     const { u, v } = this.rel(e);
     let raw = 0;
     if (t.kind === 'tearH') raw = t.dir > 0 ? u : 1 - u;
-    else if (t.kind === 'tearV') raw = v;
+    else if (t.kind === 'tearV') raw = t.fromBottom ? 1 - v : v;
+    else if (t.kind === 'corner') raw = ((t.cu ? 1 - u : u) * PACK_W + (t.cv ? 1 - v : v) * PACK_H) / 0.95;
     else if (t.kind === 'back') raw = (t.side > 0 ? u - t.su : t.su - u) / 0.5;
     raw = clamp(raw, 0, 1);
     if (raw > t.p) {
@@ -387,11 +397,20 @@ const Opening = {
         PM = M4.chain(M, M4.T(t.dir > 0 ? -fly * 1.3 : fly * 1.3, sgn * fly * 1.8, fly * 0.9), M4.T(...h),
           M4.RZ(ang * (1 + fly * 2.5)), M4.RX(sgn * (kp * 0.5 + fly)), M4.T(-h[0], -h[1], -h[2]));
       } else if (t.kind === 'tearV') {
-        const s = t.side;
-        clip = [2, 0, TEAR_X, kp, s, 0];
+        const s = t.side, fb = t.fromBottom ? 1 : 0, sg = fb ? -1 : 1;
+        clip = [2, 0, TEAR_X, kp, s, fb];
         const hx = s > 0 ? TEAR_X - 0.5 : 0.5 - TEAR_X;
-        const h = [hx * W, (0.5 - kp) * H, 0];
-        PM = M4.chain(M, M4.T(s * fly * 1.8, fly * 0.4, fly * 0.8), M4.T(...h), M4.RZ(-s * (kp * 0.3 + fly * 0.8)), M4.RY(-s * kp * 0.6), M4.T(-h[0], -h[1], -h[2]));
+        const h = [hx * W, sg * (0.5 - kp) * H, 0];
+        PM = M4.chain(M, M4.T(s * fly * 1.8, sg * fly * 0.4, fly * 0.8), M4.T(...h), M4.RZ(-s * sg * (kp * 0.3 + fly * 0.8)), M4.RY(-s * kp * 0.6), M4.T(-h[0], -h[1], -h[2]));
+      } else if (t.kind === 'corner') {
+        const D = kp * 0.75;
+        clip = [5, 0, t.cu, t.cv, D, 0];
+        const sx = t.cu ? -1 : 1, sy = t.cv ? -1 : 1;             // hướng vào trong theo u, v
+        const n = [sx / Math.SQRT2, -sy / Math.SQRT2, 0];          // hướng vào trong (trục y hướng lên)
+        const C = [(t.cu - 0.5) * W, (0.5 - t.cv) * H, 0];
+        const h = [C[0] + n[0] * D / Math.SQRT2, C[1] + n[1] * D / Math.SQRT2, 0];
+        const axis = [-n[1], n[0], 0];
+        PM = M4.chain(M, M4.T(-n[0] * fly * 1.6, -n[1] * fly * 1.6, fly * 0.9), M4.T(...h), M4.RA(axis, kp * 1.1 + fly * 1.5), M4.T(-h[0], -h[1], -h[2]));
       } else if (t.kind === 'back') {
         onlyBack = true;
         const s = t.side;
@@ -461,6 +480,7 @@ const Reveal = {
     let tr = 'translate(-50%,-61%)';
     if (kind === 'tearH' && o.bottom) tr = 'translate(-50%,-39%)';
     if (kind === 'tearV') tr = o.side > 0 ? 'translate(-38%,-50%)' : 'translate(-62%,-50%)';
+    if (kind === 'corner') return;
     this.stack.style.transform = `${tr} scale(${s})`;
   },
   // thẻ phủ gần kín màn hình (nhất là trên điện thoại)
@@ -517,7 +537,8 @@ const Reveal = {
       const now = performance.now(), dt = Math.max(1, now - d.lt);
       d.vx = (e.clientX - d.lx) / dt; d.vy = (e.clientY - d.ly) / dt; d.lx = e.clientX; d.ly = e.clientY; d.lt = now;
       // stack đang scale, chia lại để thẻ bám đúng ngón tay
-      d.el.style.transform = `translate(${d.dx / s}px, ${d.dy / s}px) rotate(${d.dx * 0.04}deg)`;
+      d.el.style.transform = `translate(${d.dx / s}px, ${d.dy / s}px) rotate(${d.dx * 0.03}deg)`;
+      this.tiltCard(d.el, e, d.dx, d.dy);
     });
     const up = () => {
       const d = this.drag; if (!d) return;
@@ -529,10 +550,13 @@ const Reveal = {
         const vx = fresh && speed > 0.5 ? d.vx : d.dx, vy = fresh && speed > 0.5 ? d.vy : d.dy;
         const l = Math.hypot(vx, vy) || 1;
         this.fling(d.el, vx / l, vy / l, d.dx, d.dy);
-      } else { d.el.style.transition = 'transform .35s cubic-bezier(.3,1.4,.5,1)'; d.el.style.transform = ''; }
+      } else { d.el.style.transition = 'transform .35s cubic-bezier(.3,1.4,.5,1)'; d.el.style.transform = ''; this.untilt(d.el); }
     };
     st.addEventListener('pointerup', up);
     st.addEventListener('pointercancel', up);
+    // rê chuột trên thẻ (máy tính) cũng nghiêng để ngắm ánh holo
+    st.addEventListener('pointermove', e => { if (!this.drag && this.active && e.pointerType === 'mouse') { const el = this.topEl(); if (el) this.tiltCard(el, e, 0, 0); } });
+    st.addEventListener('pointerleave', () => { if (!this.drag) { const el = this.topEl(); if (el) this.untilt(el); } });
     const keys = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], Space: [0, -1] };
     this.keyH = e => {
       const k = keys[e.code];
@@ -541,6 +565,22 @@ const Reveal = {
       const el = this.topEl(); if (el && !this.anim && !this.drag) this.fling(el, k[0], k[1]);
     };
     document.addEventListener('keydown', this.keyH);
+  },
+  // nghiêng 3D: kéo theo hướng nào thẻ quay theo hướng đó + vị trí ngón tay trên thẻ
+  tiltCard(el, e, dx, dy) {
+    const r = el.getBoundingClientRect();
+    const px = clamp((e.clientX - r.left) / r.width, 0, 1), py = clamp((e.clientY - r.top) / r.height, 0, 1);
+    const ry = clamp(dx * 0.16 + (px - 0.5) * 26, -38, 38);
+    const rx = clamp(-dy * 0.12 + (0.5 - py) * 22, -34, 34);
+    el.style.setProperty('--ry', ry.toFixed(1) + 'deg');
+    el.style.setProperty('--rx', rx.toFixed(1) + 'deg');
+    el.style.setProperty('--px', clamp(50 + ry * 1.3, 0, 100).toFixed(1) + '%');
+    el.style.setProperty('--py', clamp(50 - rx * 1.3, 0, 100).toFixed(1) + '%');
+    el.classList.add('tilting');
+  },
+  untilt(el) {
+    el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+    el.classList.remove('tilting');
   },
   // bay theo hướng (nx, ny) – vector đơn vị
   fling(el, nx, ny, dx = 0, dy = 0) {
@@ -736,4 +776,21 @@ function openBox(boxUid) {
     };
     raf = requestAnimationFrame(loop);
   });
+}
+
+// ===================== Bảng hướng dẫn các cách xé =====================
+function showTearGuide() {
+  const pk = '<rect x="22" y="8" width="36" height="58" rx="3" class="g-pack"/><path d="M22 14h36M22 60h36" class="g-crimp"/>';
+  const ar = (d, extra = '') => `<svg viewBox="0 0 80 74" class="g-svg">${pk}${extra}<path d="${d}" pathLength="60" class="g-arrow" marker-end="url(#g-head)"/><defs><marker id="g-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="g-head"/></marker></defs></svg>`;
+  const items = [
+    ['Xé ngang mép trên', 'Đặt ngón tay ngoài mép trái (hoặc phải), kéo ngang qua dải răng cưa trên.', ar('M6 11H62')],
+    ['Xé ngang mép dưới', 'Giống trên nhưng kéo qua dải răng cưa dưới.', ar('M74 63H18')],
+    ['Xé dọc mép bên', 'Đặt ở góc trên (hoặc góc dưới) của cạnh trái/phải rồi kéo dọc theo cạnh.', ar('M54 2V62')],
+    ['Xé góc', 'Bắt đầu ngoài một góc pack, kéo chéo vào giữa để xé rời góc đó.', ar('M8 2L36 30')],
+    ['Bóc sau lưng', 'Vuốt mạnh để lật pack, rồi kéo từ đường dán ở giữa sang một bên.', ar('M40 37H66', '<path d="M40 14V60" class="g-seam"/>')],
+    ['Dùng kéo', 'Bấm nút Kéo rồi vẽ đường cắt ngang. Cắt ở mép thì an toàn, cắt vào thân là cắt luôn thẻ.', ar('M4 40H76', '<path d="M4 40H76" class="g-cut"/>')],
+    ['Xoay / lật', 'Vuốt ngang ở chỗ khác để xoay pack theo tay, vuốt nhanh để lật mặt.', ar('M14 70C30 76 50 76 66 70')],
+  ];
+  const m = UI.modal(`<div class="guide"><h3>Các cách mở pack</h3><div class="g-list">${items.map(([t, d, svg]) => `<div class="g-item">${svg}<div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div></div>`);
+  m.classList.add('over-stage');
 }
