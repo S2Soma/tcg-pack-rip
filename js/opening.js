@@ -45,6 +45,7 @@ function rareLastOrder(list) {
   return arr;
 }
 
+const liveEmit = (ev, d) => { if (typeof Live !== 'undefined' && Live.on) Live.emit(ev, d); };
 const FOV = 0.52;
 const TEAR_Y = 0.105, TEAR_X = 0.87;
 const easeOut = t => 1 - Math.pow(1 - t, 3);
@@ -78,7 +79,7 @@ const Opening = {
     const p = State.packs.find(x => x.uid === packUid);
     if (!p) return;
     Object.assign(this, {
-      active: true, packUid, type: p.type, forceSR: !!p.forceSR, god: !!p.god || Math.random() < godChance(p.type) || Opening.takeTestGod(),
+      active: true, packUid, type: p.type, forceSR: !!p.forceSR, client: p.client || null, god: !!p.god || Math.random() < godChance(p.type) || Opening.takeTestGod(),
       phase: 'idle', tear: null, cards: null, committed: false, cutInfo: null, gest: null, scissors: false,
       rot: 0, rotTarget: 0, tiltX: 0, hoverX: 0, hoverY: 0, tgtHX: 0, tgtHY: 0, bob: 0,
       flyStart: 0, fallStart: 0, enterStart: performance.now(), nudgeT: 0,
@@ -118,6 +119,7 @@ const Opening = {
     };
 
     $('#os-help').onclick = () => showTearGuide();
+    liveEmit('open', { type: p.type, client: p.client });
     $('#os-full').onclick = () => this.immersive(!st.classList.contains('immersive'));
     if (State.settings.immersive) this.immersive(true, true);
     this.startGyro();
@@ -144,6 +146,7 @@ const Opening = {
 
   close() {
     if (this.phase === 'opened' || this.phase === 'falling') return;
+    liveEmit('close');
     this.active = false;
     cancelAnimationFrame(this.raf);
     if (this._unbind) { this._unbind(); this._unbind = null; }
@@ -393,6 +396,7 @@ const Opening = {
     if (this.god) this.godFx();
     Reveal.prepare(this.cards, this.type, this.scene, 0.86 * PACK_W * this.cam().ppu, this.flipped(), this.canvas);
     if (this.god && Reveal.stack) Reveal.stack.classList.add('god');
+    liveEmit('tear', { kind: this.tear && this.tear.kind });
   },
 
   // hiệu ứng god pack: ánh vàng sau túi, chữ GOD PACK, tia sáng, nhạc, rung
@@ -405,6 +409,7 @@ const Opening = {
     fx.innerHTML = `<div class="god-rays">${rays}</div><div class="god-txt"><b>GOD PACK</b><small>Toàn bộ thẻ trong pack đều siêu hiếm</small></div>`;
     sc.appendChild(fx);
     Sound.god(); buzz([30, 50, 30, 50, 80]);
+    liveEmit('god');
     this.ph.by.v += 4; this.ph.puff.v += 1.2;
     setTimeout(() => fx.classList.add('out'), 2300);
     setTimeout(() => fx.remove(), 3000);
@@ -429,7 +434,7 @@ const Opening = {
     this.tear = { kind: 'scissors', a: vL, b: vR - vL, top: !(mid > 0.9), p: 1 };
     this.cutInfo = safe ? null : { y: clamp((mid - 0.1) / 0.8, 0.05, 0.95), a: clamp(ang, -0.5, 0.5) };
     this.beginTear();
-    if (this.cutInfo) { this.cards.forEach(x => x.cut = { ...this.cutInfo }); Reveal.applyCuts(); }
+    if (this.cutInfo) { this.cards.forEach(x => x.cut = { ...this.cutInfo }); Reveal.applyCuts(); liveEmit('cut'); }
     State.stats.cutPacks++;
     this.complete(true);
   },
@@ -438,6 +443,11 @@ const Opening = {
     if (this.committed) return;
     this.committed = true;
     State.packs = State.packs.filter(p => p.uid !== this.packUid);
+    if (this.client) { // pack mở hộ trên live: thẻ gửi lại cho khách
+      State.stats.opened++;
+      pushLog(`Live: mở hộ ${PACKS[this.type].name} cho ${this.client.name}${this.god ? ' (GOD PACK!)' : ''}`);
+      save(); updateHUD(); return;
+    }
     State.cards.push(...this.cards);
     State.stats.opened++;
     if (this.god) State.stats.godPacks = (State.stats.godPacks || 0) + 1;
@@ -750,6 +760,7 @@ const Reveal = {
   },
   onTop() {
     const el = this.topEl(); if (!el) return;
+    liveEmit('card', { inst: this.cards[this.idx], idx: this.idx, total: this.cards.length });
     el.classList.remove('peek-glow');
     const inst = this.cards[this.idx], c = CARD_BY_ID[inst.id];
     if (inst.cut) return;
@@ -797,6 +808,7 @@ const Reveal = {
     const cut = this.cards.some(c => c.cut);
     const sameLeft = State.packs.filter(p => p.type === type);
     const anyLeft = State.packs.length;
+    const live = typeof Live !== 'undefined' && Live.on;
     const box = document.createElement('div');
     box.className = 'rv-summary';
     box.innerHTML = `
@@ -804,13 +816,14 @@ const Reveal = {
       <div class="sum-cards"></div>
       <div class="sum-val">Tổng giá trị <b>${fmt(total)} xu</b> <small>· giá pack ${PACKS[type].price} xu</small></div>
       ${cut ? '<div class="sum-cut">Các thẻ đã bị cắt – không thể bán hay trao đổi.</div>' : ''}
-      <div class="sum-btns">
+      ${Opening.client ? `<div class="sum-cut">Thẻ trong pack này đã gửi lại cho <b>${esc(Opening.client.name)}</b>.</div>` : ''}
+      ${live ? `<div class="sum-btns"><button class="btn gold" id="sum-live">Về bàn live</button></div>` : `<div class="sum-btns">
         ${sameLeft.length ? `<button class="btn gold" id="sum-again">Mở tiếp (${sameLeft.length})</button>` : ''}
         ${!sameLeft.length && anyLeft ? `<button class="btn gold" id="sum-other">Mở pack khác (${anyLeft})</button>` : ''}
         ${!anyLeft ? `<button class="btn gold" id="sum-shop">Mua thêm pack</button>` : ''}
         <button class="btn" id="sum-market">Bán / đổi</button>
         <button class="btn ghost" id="sum-close">Về kho</button>
-      </div>`;
+      </div>`}`;
     const grid = $('.sum-cards', box);
     this.cards.forEach(inst => {
       const w = document.createElement('div'); w.className = 'sum-card';
@@ -819,6 +832,8 @@ const Reveal = {
       grid.appendChild(w);
     });
     $('#open-stage').appendChild(box);
+    liveEmit('summary', { cards: this.cards });
+    if (live) { $('#sum-live').onclick = () => Opening.close(); return; }
     const go = tab => { Opening.close(); UI.go(tab); };
     $('#sum-again') && ($('#sum-again').onclick = () => { Opening.close(); Opening.start(sameLeft[0].uid); });
     $('#sum-other') && ($('#sum-other').onclick = () => go('open'));

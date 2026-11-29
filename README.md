@@ -22,6 +22,8 @@ Dữ liệu lưu trong `localStorage` của trình duyệt (nút ↺ để chơi
   Đăng trao đổi (nhận mọi đề xuất / theo bộ / theo độ hiếm / đúng lá) → NPC đổi ngay, đề xuất lá khác, bù tiền hoặc đòi kèm thêm lá.
 - Bán nhanh cho cửa hàng 40% giá; vứt thẻ bị cắt. Có tiền thì mua thêm pack.
 - **Danh sách thẻ**: mỗi bộ/pack có nút xem trước toàn bộ lá có thể ra, lọc theo độ hiếm/loại/chưa có.
+- **God pack**: 1/250 (pack cao cấp 1/150) mọi thẻ đều SR/SEC, có hiệu ứng riêng khi xé. Mở trang với `?godpack` để xem thử.
+- **Livestream**: chọn bối cảnh (bàn học, góc gaming, tiệm thẻ, bãi biển, quán cà phê, sân thượng), chọn pack trong khay để xé trên live. Người xem NPC bình luận theo từng lá, tặng quà ra xu, nhờ mở hộ (trả tiền công, thẻ gửi lại cho họ), trả giá thẻ vừa ra, rủ cược, thách xé kiểu khác.
 - **Pack tự tạo**: Cửa hàng → Tạo pack mới → chọn nhiều ảnh → Tạo pack (hoặc kéo thả ảnh vào cửa hàng). Độ hiếm chia tự động, sửa được. Ảnh lưu trong IndexedDB của trình duyệt.
 - **Chia sẻ pack**: xuất file `.packrip.json` (điện thoại dùng menu chia sẻ của máy) → người nhận bấm Nhập pack hoặc kéo thả file. Muốn mọi người cùng thấy: gửi lên mục Pack cộng đồng (xem `community/README.md`).
 

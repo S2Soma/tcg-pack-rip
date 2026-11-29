@@ -40,7 +40,7 @@ const UI = {
     const v = $('#view');
     v.innerHTML = '';
     v.className = 'view v-' + this.tab;
-    ({ shop: () => this.renderShop(v), open: () => this.renderInventory(v), binder: () => this.renderBinder(v), market: () => Feed.render(v), log: () => this.renderLog(v) }[this.tab])();
+    ({ shop: () => this.renderShop(v), open: () => this.renderInventory(v), binder: () => this.renderBinder(v), market: () => Feed.render(v), live: () => Live.renderSetup(v), log: () => this.renderLog(v) }[this.tab])();
   },
 
   // ---------------- Cửa hàng ----------------
