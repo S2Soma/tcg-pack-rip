@@ -148,7 +148,8 @@ input[type=range] { width: 100%; accent-color: var(--acc); }
 .card.k-item .top-bar .nm::before { content: '⚔ '; opacity: .7; }
 .card.k-scene .art { left: 3.5%; right: 3.5%; top: 11%; height: 63%; border-radius: calc(var(--w)*.015); }
 .card.k-scene .info { top: 75.5%; }
-.card.k-scene .qt { display: none; }
+.card.k-scene .ttl { display: none; }
+.card.k-scene .qt { -webkit-line-clamp: 2; }
 .card.k-scene .card-face { background: linear-gradient(160deg, #1f3a3a, #0f1f24 70%); }
 .kind-lb { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .9em; }
 

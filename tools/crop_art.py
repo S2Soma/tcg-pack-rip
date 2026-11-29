@@ -21,10 +21,25 @@ GRIDS = {
     'B_grid1.png': ['b01', 'b02', None, 'b04'],
     'B_grid2.png': ['b03', 'b05', 'b06', 'b07'],
     'B_grid3.png': ['b08', 'b09', 'b10', 'b11'],
+    # đợt 2 (art_src/new2)
+    'new2/n06.png': ['a13', 'a14', 'a15', 'a16'],   # Celeste, Vera, Ember, Lumi
+    'new2/n07.png': ['a17', 'a18', 'a19', 'a20'],   # Morgana, Sylph, Rhea, Oriana
+    'new2/n08.png': ['b12', 'b13', 'b14', 'b15'],   # Vivi, Raven, Jade, Nami
+    'new2/n09.png': ['b16', 'b17', 'b18', 'b19'],   # Scarlet, Aya, Lexi, Mei
+    'new2/n10.png': ['c01', 'c02', 'c03', 'c04'],   # Marina, Sakura, Coral, Kiki
+    'new2/n11.png': ['c05', 'c06', 'c07', 'c08'],   # Pearl, Lola, Nadia, Hoa
+    'new2/n12.png': ['c09', 'c10', 'c11', 'c12'],   # Tia, Yuna, Sasha, Amara
+    'new2/n22.png': ['ia1', 'ia2', 'ia3', 'ia4'],   # trang bị fantasy
+    'new2/n20.png': ['ia5', 'ia6', 'ia7', 'ia8'],
+    'new2/n16.png': ['ic1', 'ic2', 'ic3', 'ic4'],   # đồ biển
+    'new2/n21.png': ['ic5', 'ic6', 'ic7', 'ic8'],
+    'new2/n17.png': ['sa1', 'sa2', 'sa3', 'sa4'],   # bối cảnh fantasy
+    'new2/n18.png': ['sc1', 'sc2', 'sc3', 'sc4'],   # bối cảnh mùa hè
 }
 SECRETS = {
     'SEC_lyra.png': 'as1', 'SEC_seraphine.png': 'as2',
     'SEC_akane.png': 'bs1', 'SEC_yuki.png': 'bs2',
+    'new2/n13.png': 'as3', 'new2/n14.png': 'bs3', 'new2/n15.png': 'cs1', 'new2/n19.png': 'cs2',
 }
 CARD_PX = 640
 
@@ -112,10 +127,14 @@ def main():
             (0, 0, gx0, gy0), (gx1 + 1, 0, w, gy0),
             (0, gy1 + 1, gx0, h), (gx1 + 1, gy1 + 1, w, h),
         ]
-        for cid, box in zip(ids, boxes):
+        for k, (cid, box) in enumerate(zip(ids, boxes)):
             if cid is None:
                 continue
-            tile = square(trim_white(img.crop(box))).resize((CARD_PX, CARD_PX), Image.LANCZOS)
+            t = trim_white(img.crop(box))
+            m = int(min(t.size) * 0.03)
+            # ô dưới-phải có logo ngôi sao của Gemini ở góc: cắt sâu hơn
+            t = t.crop((m, m, t.width - m - (int(t.width * 0.05) if k == 3 else 0), t.height - m - (int(t.height * 0.05) if k == 3 else 0)))
+            tile = square(t).resize((CARD_PX, CARD_PX), Image.LANCZOS)
             tile.save(os.path.join(OUT, cid + '.webp'), 'WEBP', quality=86, method=6)
             done.append(cid)
         print(fn, 'gutter x', (gx0, gx1), 'y', (gy0, gy1))

@@ -251,6 +251,8 @@ const PACK_STYLE = {
   gold:   { stops: ['#6a4300', '#ffcf4a', '#fff4c0', '#ffb21a', '#5a3400'], acc: '#fff2c0', back: ['#5a3a00', '#a77310'] },
   neon:   { stops: ['#12082e', '#ff3fbf', '#40f0ff', '#ff3fbf', '#12082e'], acc: '#40f0ff', back: ['#110a28', '#2a0f48'] },
   cyan:   { stops: ['#032a3a', '#40f0ff', '#e8ffff', '#3a6bff', '#071240'], acc: '#e8ffff', back: ['#06243a', '#0a3f60'] },
+  summer: { stops: ['#0a6f86', '#22c3d6', '#fff2c4', '#2bb3c7', '#075569'], acc: '#ffe27a', back: ['#075569', '#0d8aa0'] },
+  sunset: { stops: ['#5a1840', '#ff6a3d', '#ffd27a', '#ff4f7a', '#3a1032'], acc: '#fff0c8', back: ['#4a1436', '#8a2a3c'] },
 };
 const FONT = '"Segoe UI", system-ui, -apple-system, Arial, sans-serif';
 function texCanvas(vw, vh, pw, ph, draw) {

@@ -7,7 +7,7 @@ Toàn bộ là HTML/CSS/JS thuần: **không thư viện ngoài, không CDN, kh�
 Dữ liệu lưu trong `localStorage` của trình duyệt (nút ↺ để chơi lại).
 
 ## Tính năng
-- **2 bộ sưu tập**: Học Viện Tinh Tú (14 lá) và Neon Ronin (13 lá). Độ hiếm C / U / R / SR (holo) / SEC (full-art vàng).
+- **3 bộ sưu tập, 88 lá**: Học Viện Tinh Tú (38 lá), Neon Ronin (24 lá), Lễ Hội Biển (26 lá). Ba loại thẻ: Nhân vật, Trang bị, Bối cảnh. Độ hiếm C / U / R / SR (holo) / SEC (full-art vàng).
 - **Pack lẻ & hộp**: mỗi loại pack có cách xếp thẻ cố định
   - Booster Tinh Tú / Booster Neon: 6 thẻ, thẻ hiếm ở **cuối**
   - Booster Hoàng Kim: 5 thẻ, thẻ hiếm ở **giữa** (lá 3)
@@ -37,6 +37,7 @@ assets/cards/*.webp ảnh nhân vật (640px)
 art_src/            ảnh gốc từ Gemini/ChatGPT (chỉ có ở máy, không đưa lên repo vì nặng)
 tools/crop_art.py   cắt lưới gốc thành ảnh thẻ (Pillow)
 tools/build_covers.py  sinh js/covers.js từ ảnh bìa
+tools/compose_cutouts.py  ghép nhân vật đã tách nền lên phông bối cảnh
 ```
 
 ## Thêm thẻ / bộ mới
