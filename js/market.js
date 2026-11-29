@@ -410,7 +410,9 @@ const Feed = {
       </div>
       <div class="p-comments">
         <div class="c-preview"></div>
+        <button type="button" class="c-hide">${ICONS.chevUp}<span>Ẩn bình luận</span></button>
         <div class="c-list"></div>
+        <button type="button" class="c-hide c-hide-b">${ICONS.chevUp}<span>Ẩn bình luận</span></button>
         <form class="c-form" autocomplete="off"><span class="av me sm">B</span><div class="c-input-wrap"><input class="c-input" maxlength="200" placeholder="Viết bình luận…"></div><button class="c-send" aria-label="Gửi">${ICONS.send}</button></form>
       </div>`;
     this.fillItems(el, p);
@@ -422,7 +424,8 @@ const Feed = {
       const t = e.target;
       if (t.closest('.p-del')) return UI.confirm('Gỡ bài này? Các thẻ chưa bán sẽ trở về bộ sưu tập.', () => { Social.remove(p); el.remove(); updateHUD(); });
       if (t.closest('.pa-like')) { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; this.updateStats(p); save(); return; }
-      if (t.closest('.pa-cmt') || t.closest('.c-more')) { this.setOpen(p, true); $('.c-input', el).focus(); return; }
+      if (t.closest('.c-hide') || (p.open && (t.closest('.pa-cmt') || t.closest('.p-stats .c-more')))) { this.collapse(el, p); return; }
+      if (t.closest('.pa-cmt') || t.closest('.c-more')) { this.setOpen(p, true); if (t.closest('.pa-cmt')) $('.c-input', el).focus({ preventScroll: true }); return; }
       const buyB = t.closest('[data-buy]'); if (buyB) return Social.buy(p, +buyB.dataset.buy, p.items[+buyB.dataset.buy].price);
       const act = t.closest('[data-act]');
       const more = t.closest('.more-replies');
@@ -519,6 +522,12 @@ const Feed = {
       const n = p.comments.filter(c => c.kind !== 'sys').length;
       if (n > 1) prev.insertAdjacentHTML('beforeend', `<button class="c-more">Xem tất cả ${n} bình luận${p.unread ? ` · <b>${p.unread} đề nghị mới</b>` : ''}</button>`);
     }
+  },
+  // thu gọn bình luận; nếu đầu bài đã trôi khỏi màn hình thì kéo về đầu bài để không bị lạc chỗ
+  collapse(el, p) {
+    this.setOpen(p, false);
+    const r = el.getBoundingClientRect(), top = (document.querySelector('#hud') || {}).offsetHeight || 0;
+    if (r.top < top) window.scrollBy({ top: r.top - top - 8 });
   },
   setOpen(p, open) {
     p.open = open;

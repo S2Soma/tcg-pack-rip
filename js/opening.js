@@ -10,13 +10,17 @@ function rollRarity(odds, onlySR) {
   for (const [k, v] of entries) { x -= v; if (x <= 0) return k; }
   return entries[entries.length - 1][0];
 }
-function generatePack(type, forceSR) {
+// God pack: hiếm gặp, mọi thẻ trong pack đều là SR hoặc SEC (ít nhất 1 SEC)
+function godChance(type) { const P = PACKS[type]; return P.god ?? (P.slots.includes('HOLO') ? 1 / 150 : 1 / 250); }
+function generatePack(type, forceSR, god) {
   const P = PACKS[type];
   const used = new Set();
   const out = [];
-  P.slots.forEach(slot => {
+  const secAt = Math.floor(Math.random() * P.slots.length);
+  P.slots.forEach((slot, i) => {
     let r = slot;
-    if (slot === 'RARE') r = rollRarity(P.rareOdds, forceSR);
+    if (god) r = i === secAt || Math.random() < 0.25 ? 'SEC' : 'SR';
+    else if (slot === 'RARE') r = rollRarity(P.rareOdds, forceSR);
     else if (slot === 'HOLO') r = rollRarity(P.rareOdds, true);
     let pool = CARDS.filter(c => c.set === P.set && c.r === r);
     if (!pool.length) { // pack tự tạo có thể thiếu một độ hiếm: lấy độ hiếm gần nhất
@@ -53,6 +57,11 @@ const buzz = ms => { try { if (State.settings.haptic !== false && navigator.vibr
 const Opening = {
   active: false,
 
+  // ?godpack trên URL: pack mở tiếp theo chắc chắn là god pack (để xem thử hiệu ứng)
+  takeTestGod() {
+    if (!/[?&]godpack\b/.test(location.search)) return false;
+    history.replaceState(null, '', location.pathname); return true;
+  },
   ensureGL() {
     if (this.R || !GLR.supported) return !!this.R;
     try {
@@ -69,7 +78,7 @@ const Opening = {
     const p = State.packs.find(x => x.uid === packUid);
     if (!p) return;
     Object.assign(this, {
-      active: true, packUid, type: p.type, forceSR: !!p.forceSR,
+      active: true, packUid, type: p.type, forceSR: !!p.forceSR, god: !!p.god || Math.random() < godChance(p.type) || Opening.takeTestGod(),
       phase: 'idle', tear: null, cards: null, committed: false, cutInfo: null, gest: null, scissors: false,
       rot: 0, rotTarget: 0, tiltX: 0, hoverX: 0, hoverY: 0, tgtHX: 0, tgtHY: 0, bob: 0,
       flyStart: 0, fallStart: 0, enterStart: performance.now(), nudgeT: 0,
@@ -373,7 +382,7 @@ const Opening = {
   },
 
   makeCards() {
-    let cards = generatePack(this.type, this.forceSR);
+    let cards = generatePack(this.type, this.forceSR, this.god);
     if (State.settings.rareLast) cards = rareLastOrder(cards);
     return cards;
   },
@@ -381,9 +390,25 @@ const Opening = {
     if (this.cards) return;
     this.cards = this.makeCards();
     $('#os-bottom').classList.add('locked');
+    if (this.god) this.godFx();
     Reveal.prepare(this.cards, this.type, this.scene, 0.86 * PACK_W * this.cam().ppu, this.flipped(), this.canvas);
+    if (this.god && Reveal.stack) Reveal.stack.classList.add('god');
   },
 
+  // hiệu ứng god pack: ánh vàng sau túi, chữ GOD PACK, tia sáng, nhạc, rung
+  godFx() {
+    const sc = this.scene; sc.classList.add('god');
+    const fx = document.createElement('div');
+    fx.className = 'god-fx';
+    let rays = '';
+    for (let i = 0; i < 14; i++) rays += `<i style="--a:${i * 360 / 14}deg;--d:${(i % 4) * 0.12}s"></i>`;
+    fx.innerHTML = `<div class="god-rays">${rays}</div><div class="god-txt"><b>GOD PACK</b><small>Toàn bộ thẻ trong pack đều siêu hiếm</small></div>`;
+    sc.appendChild(fx);
+    Sound.god(); buzz([30, 50, 30, 50, 80]);
+    this.ph.by.v += 4; this.ph.puff.v += 1.2;
+    setTimeout(() => fx.classList.add('out'), 2300);
+    setTimeout(() => fx.remove(), 3000);
+  },
   finishCut() {
     const c = this.cut, ln = $('#os-cutline');
     const reset = () => { ln.setAttribute('x2', c.x1); ln.setAttribute('y2', c.y1); };
@@ -415,7 +440,8 @@ const Opening = {
     State.packs = State.packs.filter(p => p.uid !== this.packUid);
     State.cards.push(...this.cards);
     State.stats.opened++;
-    pushLog(`Mở ${PACKS[this.type].name}${this.cutInfo ? ' (cắt trúng thẻ!)' : ''}`);
+    if (this.god) State.stats.godPacks = (State.stats.godPacks || 0) + 1;
+    pushLog(`${this.god ? '★ GOD PACK · ' : ''}Mở ${PACKS[this.type].name}${this.cutInfo ? ' (cắt trúng thẻ!)' : ''}`);
     save(); updateHUD();
   },
 
@@ -774,7 +800,7 @@ const Reveal = {
     const box = document.createElement('div');
     box.className = 'rv-summary';
     box.innerHTML = `
-      <div class="sum-head"><span>Kết quả</span><b>${esc(PACKS[type].name)}</b></div>
+      <div class="sum-head${Opening.god ? ' god' : ''}"><span>${Opening.god ? '★ God pack ★' : 'Kết quả'}</span><b>${esc(PACKS[type].name)}</b></div>
       <div class="sum-cards"></div>
       <div class="sum-val">Tổng giá trị <b>${fmt(total)} xu</b> <small>· giá pack ${PACKS[type].price} xu</small></div>
       ${cut ? '<div class="sum-cut">Các thẻ đã bị cắt – không thể bán hay trao đổi.</div>' : ''}

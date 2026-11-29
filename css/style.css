@@ -338,6 +338,22 @@ input[type=range] { width: 100%; accent-color: var(--acc); }
 .rv-count i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); }
 .rv-count i.seen { background: var(--mut); } .rv-count i.cur { background: var(--acc); width: 18px; border-radius: 4px; }
 
+/* ---- god pack ---- */
+.os-scene.god { background: radial-gradient(circle at 50% 48%, rgba(255,205,90,.45), rgba(255,170,40,.12) 38%, transparent 65%); animation: god-pulse 1.6s ease-in-out infinite alternate; }
+@keyframes god-pulse { from { background-size: 100% 100%; } to { background-size: 115% 115%; } }
+.god-fx { position: absolute; inset: 0; z-index: 6; pointer-events: none; display: grid; place-items: center; transition: opacity .6s; }
+.god-fx.out { opacity: 0; }
+.god-rays { position: absolute; left: 50%; top: 48%; width: 0; height: 0; animation: god-spin 6s linear infinite; }
+.god-rays i { position: absolute; left: -3px; bottom: 0; width: 6px; height: 46vmax; transform-origin: 50% 100%; transform: rotate(var(--a)); background: linear-gradient(to top, rgba(255,214,110,.75), transparent); border-radius: 3px; opacity: 0; animation: god-ray .7s var(--d) ease-out forwards; }
+@keyframes god-ray { from { opacity: 0; height: 0; } to { opacity: .8; } }
+@keyframes god-spin { to { transform: rotate(360deg); } }
+.god-txt { position: relative; text-align: center; animation: god-in .6s cubic-bezier(.2,1.5,.4,1); }
+.god-txt b { display: block; font: 800 clamp(38px, 11vw, 72px)/1 "Iowan Old Style", Palatino, Georgia, serif; letter-spacing: .06em; background: linear-gradient(180deg, #fff6c8, #ffc63a 55%, #c47a10); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #7a4a00) drop-shadow(0 0 18px rgba(255,190,60,.8)); }
+.god-txt small { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 12px; background: rgba(40,24,0,.65); color: #ffe7a3; font-size: 13px; font-weight: 600; }
+@keyframes god-in { from { transform: scale(2.2); opacity: 0; } }
+.rv-stack.god .card-face { box-shadow: 0 0 18px 4px rgba(255,200,80,.75); }
+.sum-head.god span { color: #c98a10; font-weight: 800; }
+
 /* ---- xem thẻ ---- */
 .rv-stack { position: absolute; left: 50%; top: 50%; width: 250px; height: 350px; z-index: 1; transform-origin: 50% 50%; touch-action: none; }
 .rv-stack.live { z-index: 4; cursor: grab; }
@@ -426,6 +442,11 @@ input[type=range] { width: 100%; accent-color: var(--acc); }
 .p-comments { padding: 8px 0 4px; cursor: default; }
 .post:not(.open) .c-list, .post:not(.open) .c-form { display: none; }
 .post.open .c-preview { display: none; }
+.c-hide { display: none; align-items: center; gap: 4px; margin: 0 0 8px; padding: 3px 10px 3px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--mut); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.c-hide svg { width: 15px; height: 15px; }
+.post.open .c-hide { display: inline-flex; }
+.c-hide-b { margin: 10px 0 4px; }
+.post.open .pa-cmt { color: var(--acc); }
 .c-more { background: none; border: 0; padding: 4px 0; color: var(--mut); font-size: 13.5px; font-weight: 600; }
 .c-more b { color: var(--acc); }
 .c-list { display: flex; flex-direction: column; gap: 12px; max-height: none; }
