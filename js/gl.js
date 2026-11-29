@@ -50,10 +50,30 @@ const M4 = {
 const VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec2 aUV;
 uniform mat4 uP; uniform mat4 uV; uniform mat4 uM;
+uniform vec4 uDef;   // x: cong quanh trục dọc, y: cong theo chiều dài, z: xoắn, w: phồng thêm
+uniform vec4 uDent;  // x,y: chỗ ngón tay ấn, z: lực ấn (dấu = mặt bị ấn), w: bán kính
 varying vec3 vN; varying vec2 vUV; varying vec3 vW;
 void main(){
-  vec4 w = uM * vec4(aPos, 1.0);
-  vW = w.xyz; vN = (uM * vec4(aNor, 0.0)).xyz; vUV = aUV;
+  vec3 p = aPos; vec3 n = aNor;
+  float fs = p.z >= 0.0 ? 1.0 : -1.0;
+  if (uDent.z != 0.0 && fs * uDent.z > 0.0) {
+    vec2 d = p.xy - uDent.xy; float R2 = uDent.w * uDent.w;
+    float g = exp(-dot(d, d) / R2), a = abs(uDent.z);
+    float k = a * 0.85 * g;                      // vùng bị ấn xẹp xuống, phần còn lại phồng lên giữ thể tích
+    vec2 grad = p.z * a * 1.7 * g * d / R2;
+    p.z *= (1.0 - k) * (1.0 + a * 0.07 * (1.0 - g));
+    n.xy -= fs * grad * 0.9;
+  }
+  p.z *= 1.0 + uDef.w;
+  // cong cả túi (hai mặt cùng dịch)
+  p.z += -uDef.x * p.x * p.x - uDef.y * p.y * p.y;
+  n.xy -= fs * vec2(-2.0 * uDef.x * p.x, -2.0 * uDef.y * p.y);
+  // xoắn quanh trục dọc
+  float ta = uDef.z * p.y, c = cos(ta), s = sin(ta);
+  p = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
+  n = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);
+  vec4 w = uM * vec4(p, 1.0);
+  vW = w.xyz; vN = (uM * vec4(normalize(n), 0.0)).xyz; vUV = aUV;
   gl_Position = uP * uV * w;
 }`;
 const FS = `
@@ -103,6 +123,7 @@ void main(){
   gl_FragColor = vec4(col * a, a);
 }`;
 
+const Z4 = [0, 0, 0, 0];
 class GLR {
   constructor(canvas, preserve) {
     this.canvas = canvas;
@@ -122,7 +143,7 @@ class GLR {
     this.p = p;
     this.a = { pos: gl.getAttribLocation(p, 'aPos'), nor: gl.getAttribLocation(p, 'aNor'), uv: gl.getAttribLocation(p, 'aUV') };
     this.u = {};
-    ['uP', 'uV', 'uM', 'uTex', 'uCam', 'uFoil', 'uAlpha', 'uMirror', 'uSeed', 'uInner', 'uUseInner', 'uClipMode', 'uClipInv', 'uClip']
+    ['uP', 'uV', 'uM', 'uTex', 'uCam', 'uFoil', 'uAlpha', 'uMirror', 'uSeed', 'uInner', 'uUseInner', 'uClipMode', 'uClipInv', 'uClip', 'uDef', 'uDent']
       .forEach(n => this.u[n] = gl.getUniformLocation(p, n));
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
@@ -178,6 +199,9 @@ class GLR {
     const cl = o.clip || [0, 0, 0, 0, 0, 0];
     gl.uniform1i(u.uClipMode, cl[0]); gl.uniform1i(u.uClipInv, cl[1]);
     gl.uniform4f(u.uClip, cl[2], cl[3], cl[4], cl[5]);
+    const df = o.def || Z4, dn = o.dent || Z4;
+    gl.uniform4f(u.uDef, df[0], df[1], df[2], df[3]);
+    gl.uniform4f(u.uDent, dn[0], dn[1], dn[2], dn[3] || 1);
     if (o.cull) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); } else gl.disable(gl.CULL_FACE);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u.uTex, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.pos); gl.enableVertexAttribArray(a.pos); gl.vertexAttribPointer(a.pos, 3, gl.FLOAT, false, 0, 0);

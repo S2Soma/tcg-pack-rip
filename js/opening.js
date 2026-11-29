@@ -45,6 +45,10 @@ const FOV = 0.52;
 const TEAR_Y = 0.105, TEAR_X = 0.87;
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 const nearFace = a => Math.round(a / Math.PI) * Math.PI;
+// lò xo tắt dần: k độ cứng, c giảm chấn (đơn vị giây)
+const Spr = (x = 0) => ({ x, v: 0, t: x });
+function spring(s, k, c, dt) { s.v += ((s.t - s.x) * k - s.v * c) * dt; s.x += s.v * dt; }
+const buzz = ms => { try { if (State.settings.haptic !== false && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (_) {} };
 
 const Opening = {
   active: false,
@@ -69,6 +73,8 @@ const Opening = {
       phase: 'idle', tear: null, cards: null, committed: false, cutInfo: null, gest: null, scissors: false,
       rot: 0, rotTarget: 0, tiltX: 0, hoverX: 0, hoverY: 0, tgtHX: 0, tgtHY: 0, bob: 0,
       flyStart: 0, fallStart: 0, enterStart: performance.now(), nudgeT: 0,
+      ph: { rot: Spr(0), tilt: Spr(0), px: Spr(0), py: Spr(0), bx: Spr(0), by: Spr(0), tw: Spr(0), dent: Spr(0), flap: Spr(0), puff: Spr(0) },
+      dentAt: [0, 0], dentFace: 1, lastT: 0, gyro: null, fall: null, _entKick: false,
     });
     const st = $('#open-stage');
     st.className = 'show';
@@ -76,6 +82,7 @@ const Opening = {
       <div class="os-top">
         <button class="icon-btn" id="os-close" aria-label="Đóng">${ICONS.close}</button>
         <div class="os-title"><b>${esc(PACKS[p.type].name)}</b><small>${esc(PACKS[p.type].layoutText)}</small></div>
+        <button class="icon-btn" id="os-full" aria-label="Toàn màn hình" title="Toàn màn hình">${ICONS.expand}</button>
         <label class="switch sm" title="Sau khi xé, đưa thẻ hiếm nhất về cuối"><input type="checkbox" id="os-rarelast" ${State.settings.rareLast ? 'checked' : ''}><span></span><em>Hiếm cuối</em></label>
       </div>
       <div class="os-scene" id="os-scene">
@@ -102,6 +109,9 @@ const Opening = {
     };
 
     $('#os-help').onclick = () => showTearGuide();
+    $('#os-full').onclick = () => this.immersive(!st.classList.contains('immersive'));
+    if (State.settings.immersive) this.immersive(true, true);
+    this.startGyro();
 
     if (!this.ensureGL()) {
       this.cards = this.makeCards(); this.commit();
@@ -129,11 +139,47 @@ const Opening = {
     cancelAnimationFrame(this.raf);
     if (this._unbind) { this._unbind(); this._unbind = null; }
     Reveal.reset();
+    this.stopGyro();
+    this.exitFull();
     const st = $('#open-stage');
     st.className = ''; st.innerHTML = '';
     document.body.classList.remove('opening');
     UI.render();
   },
+
+  // ---- toàn màn hình: ẩn thanh trình duyệt (nếu được) và phóng to pack ----
+  immersive(on, auto) {
+    const st = $('#open-stage'); if (!st) return;
+    st.classList.toggle('immersive', on);
+    const b = $('#os-full'); if (b) { b.innerHTML = on ? ICONS.shrink : ICONS.expand; b.title = on ? 'Thoát toàn màn hình' : 'Toàn màn hình'; }
+    if (!auto) { State.settings.immersive = on; save(); }
+    const req = st.requestFullscreen || st.webkitRequestFullscreen;
+    if (on && req && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+      try { const r = req.call(st, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (_) {}
+      if (!this._fsH) {
+        this._fsH = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && this._wasFs) { this._wasFs = false; st.classList.remove('immersive'); const bb = $('#os-full'); if (bb) bb.innerHTML = ICONS.expand; } else if (document.fullscreenElement || document.webkitFullscreenElement) this._wasFs = true; };
+        document.addEventListener('fullscreenchange', this._fsH); document.addEventListener('webkitfullscreenchange', this._fsH);
+      }
+    } else if (!on) this.exitFull();
+  },
+  exitFull() {
+    this._wasFs = false;
+    if (this._fsH) { document.removeEventListener('fullscreenchange', this._fsH); document.removeEventListener('webkitfullscreenchange', this._fsH); this._fsH = null; }
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if ((document.fullscreenElement || document.webkitFullscreenElement) && ex) { try { const r = ex.call(document); if (r && r.catch) r.catch(() => {}); } catch (_) {} }
+  },
+  // nghiêng điện thoại thì pack nghiêng theo và mép xé rủ theo trọng lực (máy không cần xin quyền)
+  startGyro() {
+    if (typeof DeviceOrientationEvent === 'undefined' || DeviceOrientationEvent.requestPermission) return;
+    let base = null;
+    this._gyroH = e => {
+      if (e.beta == null) return;
+      if (!base) base = [e.beta, e.gamma];
+      this.gyro = [clamp((e.beta - base[0]) / 40, -1, 1), clamp((e.gamma - base[1]) / 40, -1, 1)];
+    };
+    window.addEventListener('deviceorientation', this._gyroH);
+  },
+  stopGyro() { if (this._gyroH) window.removeEventListener('deviceorientation', this._gyroH); this._gyroH = null; this.gyro = null; },
 
   flipped() { return Math.cos(this.rotTarget) < 0; },
   facing() { return Math.abs(this.rot - this.rotTarget) < 0.3 && Math.abs(this.rotTarget - nearFace(this.rotTarget)) < 0.01; },
@@ -150,8 +196,10 @@ const Opening = {
   // ---- toạ độ ----
   cam() {
     const c = this.canvas, w = c.clientWidth || 1, h = c.clientHeight || 1, asp = w / h;
-    let visH = PACK_H / 0.66;
-    if (visH * asp < PACK_W * 1.75) visH = PACK_W * 1.75 / asp;
+    const imm = this.scene && this.scene.parentNode && this.scene.parentNode.classList.contains('immersive');
+    let visH = PACK_H / (imm ? 0.8 : 0.66);
+    const wf = imm ? 1.42 : 1.75;
+    if (visH * asp < PACK_W * wf) visH = PACK_W * wf / asp;
     const D = visH / (2 * Math.tan(FOV / 2));
     return { w, h, asp, D, ppu: h / visH };
   },
@@ -195,6 +243,7 @@ const Opening = {
   onDown(e) {
     const { u, v } = this.rel(e);
     this.gest = { kind: 'pending', x: e.clientX, y: e.clientY, u0: u, v0: v, rot0: this.rotTarget, lx: e.clientX, lt: performance.now(), vx: 0 };
+    this.press(u, v);
     if (this.scissors) {
       if (!this.facing()) { this.gest = null; return toast('Chờ pack quay thẳng rồi hãy cắt.', 'warn'); }
       const r = this.scene.getBoundingClientRect();
@@ -213,6 +262,15 @@ const Opening = {
     }
   },
 
+  // ngón tay ấn vào túi: lõm xuống dưới tay, buông ra thì nảy lại
+  press(u, v) {
+    const ph = this.ph, on = u > 0.03 && u < 0.97 && v > 0.04 && v < 0.96 && !this.scissors;
+    if (!on) { ph.dent.t = 0; return; }
+    this.dentAt = [(u - 0.5) * PACK_W, (0.5 - v) * PACK_H];
+    this.dentFace = this.flipped() ? -1 : 1;
+    ph.dent.t = 0.55;
+    if (ph.dent.x < 0.05) Sound.crinkle && Sound.crinkle(0.5);
+  },
   classify(e) {
     const g = this.gest;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
@@ -260,6 +318,10 @@ const Opening = {
       g.vx = (e.clientX - g.lx) / Math.max(1, now - g.lt); g.lx = e.clientX; g.lt = now;
       this.rotTarget = g.rot0 + (e.clientX - g.x) / (k.ppu * PACK_W * 1.2) * Math.PI;
       this.tiltX = clamp((e.clientY - g.y) / (k.ppu * 3), -0.35, 0.35);
+      this.ph.px.t = clamp((e.clientX - g.x) / k.ppu * 0.12, -0.2, 0.2);
+      this.ph.py.t = clamp(-(e.clientY - g.y) / k.ppu * 0.1, -0.16, 0.16);
+      const { u, v } = this.rel(e);
+      if (this.ph.dent.t > 0) { if (u > 0.03 && u < 0.97 && v > 0.04 && v < 0.96) this.dentAt = [(u - 0.5) * PACK_W, (0.5 - v) * PACK_H]; else this.ph.dent.t = 0; }
       return;
     }
     if (g.kind === 'tear') this.tearDrag(e);
@@ -267,7 +329,10 @@ const Opening = {
 
   onUp() {
     const g = this.gest; this.gest = null;
+    const ph = this.ph;
+    ph.dent.t = 0; ph.px.t = 0; ph.py.t = 0;
     if (!g) return;
+    if (g.kind === 'tear' && this.phase === 'idle') { ph.flap.v -= 5; ph.by.v += 1.5; } // buông tay giữa chừng: mép xé rơi lại, túi rung nhẹ
     if (g.kind === 'cut') { $('#os-svg').classList.remove('drawing'); this.finishCut(); return; }
     if (g.kind === 'rotate') {
       const k = this.cam();
@@ -291,9 +356,17 @@ const Opening = {
     else if (t.kind === 'corner') raw = ((t.cu ? 1 - u : u) * PACK_W + (t.cv ? 1 - v : v) * PACK_H) / 0.95;
     else if (t.kind === 'back') raw = (t.side > 0 ? u - t.su : t.su - u) / 0.5;
     raw = clamp(raw, 0, 1);
+    const g = this.gest, k = this.cam(), ph = this.ph;
+    if (g) { // tay kéo thì túi bị kéo theo một chút
+      ph.px.t = clamp((e.clientX - g.x) / k.ppu * 0.06, -0.09, 0.09);
+      ph.py.t = clamp(-(e.clientY - g.y) / k.ppu * 0.06, -0.09, 0.09);
+      ph.dent.t = 0.3; this.dentAt = [(clamp(u, 0, 1) - 0.5) * PACK_W, (0.5 - clamp(v, 0, 1)) * PACK_H]; this.dentFace = this.flipped() ? -1 : 1;
+    }
     if (raw > t.p) {
       const np = Math.min(raw, t.p + 0.18);
-      if (np - (t.lastSnd || 0) > 0.04) { Sound.tear(); t.lastSnd = np; }
+      ph.flap.v += (np - t.p) * 26;           // mỗi lần giật mép xé lại đung đưa
+      ph.tw.v += (np - t.p) * (Math.random() - 0.5) * 6;
+      if (np - (t.lastSnd || 0) > 0.04) { Sound.tear(); buzz(6); t.lastSnd = np; }
       if (t.p === 0) this.beginTear();
       t.p = np;
     }
@@ -351,6 +424,9 @@ const Opening = {
     if (this.phase !== 'idle') return;
     this.phase = 'opened'; this.gest = null;
     if (!fromCut) Sound.rip();
+    buzz(fromCut ? 12 : 22);
+    const ph = this.ph; // giật mạnh lúc rách hẳn: túi nảy, mép xé văng ra
+    ph.by.v += 3.2; ph.bx.v -= 2.4; ph.tw.v += (Math.random() - 0.5) * 3; ph.flap.v += 7; ph.dent.t = 0; ph.px.t = 0; ph.py.t = 0;
     this.commit();
     if (this.cutInfo) setTimeout(() => { Sound.bad(); toast('✂ Đường cắt đi xuyên qua thẻ! Tất cả thẻ trong pack bị cắt và mất giá trị.', 'bad'); }, 450);
     this.hint();
@@ -358,7 +434,11 @@ const Opening = {
     const t = this.tear;
     const screenSide = t.kind === 'tearV' ? t.side * (this.flipped() ? -1 : 1) : 0;
     setTimeout(() => Reveal.rise(t.kind, { bottom: t.bottom, side: screenSide }), 260);
-    setTimeout(() => { this.phase = 'falling'; this.fallStart = performance.now(); Sound.flip(); Reveal.settle(); }, 760);
+    setTimeout(() => {
+      this.phase = 'falling'; this.fallStart = performance.now(); Sound.flip(); Reveal.settle();
+      // vỏ rơi theo trọng lực, xoay và phấp phới như màng nhựa
+      this.fall = { y: 0, vy: 0.6, x: 0, vx: (Math.random() - 0.5) * 0.8 + this.ph.px.v * 0.3, rz: 0, wz: (Math.random() - 0.5) * 2.2, rx: 0, wx: 1.1 + Math.random() * 0.6 };
+    }, 760);
     setTimeout(() => {
       this.phase = 'done';
       this.canvas.style.display = 'none';
@@ -372,22 +452,57 @@ const Opening = {
     R.resize();
     const eye = [0, 0, k.D];
     R.begin(M4.persp(FOV, k.asp, 0.1, 60), M4.lookAt(eye, [0, 0, 0], [0, 1, 0]), eye);
-    const g = this.gest;
+    const g = this.gest, ph = this.ph;
+    const dt = clamp((now - (this.lastT || now)) / 1000, 0, 1 / 30) || 1 / 60; this.lastT = now;
     const dragRot = g && g.kind === 'rotate';
-    this.rot += (this.rotTarget - this.rot) * (dragRot ? 0.35 : 0.13);
+    // xoay: lúc kéo bám sát tay, buông ra thì vào mặt có nảy nhẹ
+    ph.rot.t = this.rotTarget;
+    const steps = 2, h = dt / steps;
     const calm = this.tear || (g && g.kind !== 'pending');
     this.hoverY += ((calm ? 0 : this.tgtHY) - this.hoverY) * 0.08;
     this.hoverX += ((calm ? 0 : this.tgtHX) - this.hoverX) * 0.08;
     if (!dragRot) this.tiltX *= 0.85;
+    const gy = this.gyro && !calm ? this.gyro : [0, 0];
+    ph.tilt.t = this.tiltX + gy[0] * 0.25;
+    // lực quán tính làm túi cong và xoắn: xoay nhanh thì hai mép bị gió "đẩy" về sau
+    const fallT = this.phase === 'falling' ? (now - this.fallStart) / 1000 : 0;
+    ph.bx.t = clamp(-ph.rot.v * 0.03, -0.32, 0.32) + (fallT ? Math.sin(fallT * 15) * 0.22 : 0);
+    ph.by.t = clamp(ph.py.v * 0.35 - ph.tilt.v * 0.05, -0.2, 0.2) + (fallT ? Math.cos(fallT * 11) * 0.08 : 0);
+    ph.tw.t = clamp(-ph.px.v * 0.5, -0.3, 0.3) + gy[1] * 0.06;
+    ph.puff.t = ph.dent.x * -0.04;
+    // mép xé: lò xo con lắc, nghiêng máy thì rủ theo
+    ph.flap.t = gy[0] * 0.2;
+    for (let i = 0; i < steps; i++) {
+      spring(ph.rot, dragRot ? 900 : 120, dragRot ? 60 : 11, h);
+      spring(ph.tilt, 160, 13, h);
+      spring(ph.px, dragRot ? 420 : 150, dragRot ? 40 : 10, h);
+      spring(ph.py, dragRot ? 420 : 150, dragRot ? 40 : 10, h);
+      spring(ph.bx, 240, 7, h);
+      spring(ph.by, 260, 7.5, h);
+      spring(ph.tw, 190, 6.5, h);
+      spring(ph.dent, 340, 13, h);
+      spring(ph.flap, 70, 4.2, h);
+      spring(ph.puff, 200, 12, h);
+    }
+    this.rot = ph.rot.x;
     const bobT = calm ? 0 : Math.sin(now / 650) * 0.025;
     this.bob += (bobT - this.bob) * 0.1;
     const ent = clamp((now - this.enterStart) / 700, 0, 1);
-    let y = this.bob - (1 - easeOut(ent)) * 1.2, rx = 0, alpha = 1, nud = 0;
-    if (this.phase === 'falling') {
-      const f = clamp((now - this.fallStart) / 850, 0, 1);
-      y -= f * f * 3.6; rx = f * 0.7; alpha = 1 - clamp((f - 0.65) / 0.35, 0, 1);
+    if (ent < 1 && !this._entKick) { this._entKick = true; }
+    if (ent >= 1 && this._entKick === true) { this._entKick = 2; ph.by.v -= 2.2; ph.py.v -= 0.4; } // vừa rơi vào chỗ: nảy một cái
+    let y = this.bob - (1 - easeOut(ent)) * 1.2 + ph.py.x, x = ph.px.x, rx = 0, rz = 0, alpha = 1;
+    if (this.phase === 'falling' && this.fall) {
+      const F = this.fall;
+      F.vy -= 9.8 * 0.9 * dt; F.vy *= 1 - 0.6 * dt;       // trọng lực + sức cản không khí của màng nhựa
+      F.y += F.vy * dt; F.x += F.vx * dt; F.rz += F.wz * dt; F.rx += F.wx * dt;
+      F.vx += Math.sin(fallT * 6) * 0.9 * dt;              // bị gió lắc qua lại
+      y += F.y; x += F.x; rx = F.rx; rz = F.rz;
+      alpha = 1 - clamp((fallT - 0.5) / 0.35, 0, 1);
     }
-    const M = M4.chain(M4.T(nud, y, 0), M4.RY(this.rot + this.hoverY), M4.RX(this.tiltX + this.hoverX + rx));
+    const M = M4.chain(M4.T(x, y, 0), M4.RZ(rz), M4.RY(this.rot + this.hoverY + gy[1] * 0.3), M4.RX(ph.tilt.x + this.hoverX + rx));
+    const def = [ph.bx.x, ph.by.x, ph.tw.x, ph.puff.x];
+    const dent = Math.abs(ph.dent.x) > 0.004 ? [this.dentAt[0], this.dentAt[1], ph.dent.x * this.dentFace, 0.16] : null;
+    const fw = ph.flap.x;
     const t = this.tear;
     const fly = this.flyStart ? clamp((now - this.flyStart) / 750, 0, 1) : 0;
     const pa = alpha * (1 - fly * fly);
@@ -400,13 +515,13 @@ const Opening = {
         const hu = t.dir > 0 ? kp : 1 - kp, ang = (t.dir > 0 ? -1 : 1) * sgn * kp * 0.38;
         const h = [(hu - 0.5) * W, sgn * (0.5 - TEAR_Y) * H, 0];
         PM = M4.chain(M, M4.T(t.dir > 0 ? -fly * 1.3 : fly * 1.3, sgn * fly * 1.8, fly * 0.9), M4.T(...h),
-          M4.RZ(ang * (1 + fly * 2.5)), M4.RX(sgn * (kp * 0.5 + fly)), M4.T(-h[0], -h[1], -h[2]));
+          M4.RZ(ang * (1 + fly * 2.5)), M4.RX(sgn * (kp * 0.5 + fly + fw * 0.35)), M4.T(-h[0], -h[1], -h[2]));
       } else if (t.kind === 'tearV') {
         const s = t.side, fb = t.fromBottom ? 1 : 0, sg = fb ? -1 : 1;
         clip = [2, 0, TEAR_X, kp, s, fb];
         const hx = s > 0 ? TEAR_X - 0.5 : 0.5 - TEAR_X;
         const h = [hx * W, sg * (0.5 - kp) * H, 0];
-        PM = M4.chain(M, M4.T(s * fly * 1.8, sg * fly * 0.4, fly * 0.8), M4.T(...h), M4.RZ(-s * sg * (kp * 0.3 + fly * 0.8)), M4.RY(-s * kp * 0.6), M4.T(-h[0], -h[1], -h[2]));
+        PM = M4.chain(M, M4.T(s * fly * 1.8, sg * fly * 0.4, fly * 0.8), M4.T(...h), M4.RZ(-s * sg * (kp * 0.3 + fly * 0.8 + fw * 0.2)), M4.RY(-s * (kp * 0.6 + fw * 0.3)), M4.T(-h[0], -h[1], -h[2]));
       } else if (t.kind === 'corner') {
         const D = kp * 0.75;
         clip = [5, 0, t.cu, t.cv, D, 0];
@@ -415,21 +530,21 @@ const Opening = {
         const C = [(t.cu - 0.5) * W, (0.5 - t.cv) * H, 0];
         const h = [C[0] + n[0] * D / Math.SQRT2, C[1] + n[1] * D / Math.SQRT2, 0];
         const axis = [-n[1], n[0], 0];
-        PM = M4.chain(M, M4.T(-n[0] * fly * 1.6, -n[1] * fly * 1.6, fly * 0.9), M4.T(...h), M4.RA(axis, kp * 1.1 + fly * 1.5), M4.T(-h[0], -h[1], -h[2]));
+        PM = M4.chain(M, M4.T(-n[0] * fly * 1.6, -n[1] * fly * 1.6, fly * 0.9), M4.T(...h), M4.RA(axis, kp * 1.1 + fly * 1.5 + fw * 0.35), M4.T(-h[0], -h[1], -h[2]));
       } else if (t.kind === 'back') {
         onlyBack = true;
         const s = t.side;
         clip = [3, 0, s, 0, 0, 0];
         const hx = s * W / 2;
-        PM = M4.chain(M, M4.T(hx, 0, 0), M4.RY(-s * (kp * 2.3 + fly * 0.8)), M4.T(-hx, 0, 0));
+        PM = M4.chain(M, M4.T(hx, 0, 0), M4.RY(-s * (kp * 2.3 + fly * 0.8 + fw * 0.25)), M4.T(-hx, 0, 0));
       } else if (t.kind === 'scissors') {
         clip = [4, 0, t.a, t.b, t.top ? 1 : 0, 0];
         PM = t.top ? M4.chain(M, M4.T(0.25 * fly, fly * 2.4, fly * 0.6), M4.RZ(-fly * 0.7))
           : M4.chain(M, M4.T(-0.15 * fly, -fly * 2.8, 0.2 * fly), M4.RZ(fly * 0.5));
       }
     }
-    const fo = { cull: true, foil: 0.75, alpha };
-    const bo = { cull: true, foil: 0.4, alpha, mirror: true };
+    const fo = { cull: true, foil: 0.75, alpha, def, dent };
+    const bo = { cull: true, foil: 0.4, alpha, mirror: true, def, dent };
     if (clip) {
       R.draw(this.meshF, this.texF, M, onlyBack ? fo : { ...fo, clip });
       R.draw(this.meshB, this.texB, M, onlyFront ? bo : { ...bo, clip });

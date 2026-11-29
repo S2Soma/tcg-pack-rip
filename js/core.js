@@ -29,6 +29,8 @@ const ICONS = {
   mute: _svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'),
   download: _svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   reply: _svg('<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/>'),
+  expand: _svg('<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>'),
+  shrink: _svg('<path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/>'),
   help: _svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>'),
   plus: _svg('<path d="M12 5v14M5 12h14"/>'),
   heart: _svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
@@ -283,6 +285,7 @@ const Sound = (() => {
     // vuốt thẻ: tiếng thật, đổi cao độ nhẹ mỗi lần cho tự nhiên
     swipe: (strength = 1) => { if (!sample('swipe', 0.26 + 0.14 * Math.min(1, strength), 0.94 + Math.random() * 0.12)) noise(0.12, 3000, 6000, 0.15, 0.7); },
     tear: () => noise(0.07, 2500, 4000, 0.12, 0.8),
+    crinkle: (k = 1) => { noise(0.05, 3500, 7000, 0.05 * k, 0.5); setTimeout(() => noise(0.04, 4200, 8000, 0.035 * k, 0.5), 35); },
     rip: () => noise(0.35, 1800, 5200, 0.3, 0.6),
     snip: () => { noise(0.05, 6000, 7000, 0.35, 4); setTimeout(() => noise(0.05, 5000, 6500, 0.3, 4), 70); },
     flip: () => noise(0.08, 900, 1600, 0.15, 1),
