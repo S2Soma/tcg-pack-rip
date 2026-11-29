@@ -123,6 +123,41 @@ const CARDS = [
   { id: 'sc2', set: 'C', kind: 'scene', name: 'Đêm Hội Đèn Lồng', title: 'Bối cảnh', r: 'R', el: 'fire', atk: 0, hp: 0, factor: 1.05, quote: 'Mọi nhân vật +150 ATK.' },
   { id: 'sc3', set: 'C', kind: 'scene', name: 'Rạn San Hô', title: 'Bối cảnh', r: 'U', el: 'water', atk: 0, hp: 0, factor: 1.0, quote: 'Thợ lặn được rút thêm 1 lá.' },
   { id: 'sc4', set: 'C', kind: 'scene', name: 'Làng Chài Hoàng Hôn', title: 'Bối cảnh', r: 'C', el: 'sun', atk: 0, hp: 0, factor: 1.0, quote: 'Hồi 100 HP mỗi lượt.' },
+
+  // ---- Collection D: Linh Thú ----
+  { id: 'd01', set: 'D', name: 'Lò Con', title: 'Giai đoạn 1', stage: 1, r: 'C', el: 'fire', atk: 900, hp: 1100, factor: 1.05, quote: 'Gấu than nhỏ, bụng là lò lửa ấm.' },
+  { id: 'd02', set: 'D', name: 'Lò Rèn', title: 'Giai đoạn 2 · tiến hoá từ Lò Con', stage: 2, r: 'U', el: 'fire', atk: 1600, hp: 1500, factor: 1.0, quote: 'Thợ rèn của rừng, búa nện ra tia lửa.' },
+  { id: 'd03', set: 'D', name: 'Hỏa Sơn Vương', title: 'Giai đoạn 3 · tiến hoá từ Lò Rèn', stage: 3, r: 'SR', el: 'fire', atk: 3000, hp: 2500, factor: 1.15, quote: 'Mang cả miệng núi lửa trên lưng.' },
+  { id: 'd04', set: 'D', name: 'Sứa Bông', title: 'Giai đoạn 1', stage: 1, r: 'C', el: 'water', atk: 900, hp: 1100, factor: 1.05, quote: 'Bồng bềnh như cục bông dưới nước.' },
+  { id: 'd05', set: 'D', name: 'Sứa Hoa Đăng', title: 'Giai đoạn 2 · tiến hoá từ Sứa Bông', stage: 2, r: 'U', el: 'water', atk: 1600, hp: 1500, factor: 1.0, quote: 'Thân là chiếc đèn hoa đăng phát sáng.' },
+  { id: 'd06', set: 'D', name: 'Long Cung Sứa Mẫu', title: 'Giai đoạn 3 · tiến hoá từ Sứa Hoa Đăng', stage: 3, r: 'R', el: 'water', atk: 2700, hp: 2500, factor: 1.15, quote: 'Nữ hoàng cung điện san hô dưới đáy biển.' },
+  { id: 'd07', set: 'D', name: 'Ấm Con', title: 'Giai đoạn 1', stage: 1, r: 'C', el: 'nature', atk: 900, hp: 1100, factor: 1.05, quote: 'Mai là chiếc ấm nhỏ, nắp mọc lá chè.' },
+  { id: 'd08', set: 'D', name: 'Ấm Trà', title: 'Giai đoạn 2 · tiến hoá từ Ấm Con', stage: 2, r: 'U', el: 'nature', atk: 1600, hp: 1500, factor: 1.0, quote: 'Lá chè và hoa phủ kín mai ấm.' },
+  { id: 'd09', set: 'D', name: 'Trà Sơn Cổ Thụ', title: 'Giai đoạn 3 · tiến hoá từ Ấm Trà', stage: 3, r: 'R', el: 'nature', atk: 2700, hp: 2500, factor: 1.15, quote: 'Cõng cả đồi chè và thác nước trên lưng.' },
+  { id: 'd10', set: 'D', name: 'Ấu Trùng Sét', title: 'Giai đoạn 1', stage: 1, r: 'C', el: 'storm', atk: 900, hp: 1100, factor: 1.05, quote: 'Đuôi lóe tia điện mỗi khi vui.' },
+  { id: 'd11', set: 'D', name: 'Chuồn Chuồn Lôi', title: 'Giai đoạn 2 · tiến hoá từ Ấu Trùng Sét', stage: 2, r: 'U', el: 'storm', atk: 1600, hp: 1500, factor: 1.0, quote: 'Đôi cánh kính vằn tia chớp.' },
+  { id: 'd12', set: 'D', name: 'Lôi Điệp Vương', title: 'Giai đoạn 3 · tiến hoá từ Chuồn Chuồn Lôi', stage: 3, r: 'R', el: 'storm', atk: 2700, hp: 2500, factor: 1.15, quote: 'Vỗ cánh là gọi về cả cơn giông.' },
+  { id: 'd13', set: 'D', name: 'Cú Bông', title: 'Giai đoạn 1', stage: 1, r: 'C', el: 'ice', atk: 900, hp: 1100, factor: 1.05, quote: 'Cục tuyết tròn biết chớp mắt.' },
+  { id: 'd14', set: 'D', name: 'Cú Sương', title: 'Giai đoạn 2 · tiến hoá từ Cú Bông', stage: 2, r: 'U', el: 'ice', atk: 1600, hp: 1500, factor: 1.0, quote: 'Lông vũ kết từ tinh thể sương giá.' },
+  { id: 'd15', set: 'D', name: 'Đại Cú Băng Giá', title: 'Giai đoạn 3 · tiến hoá từ Cú Sương', stage: 3, r: 'SR', el: 'ice', atk: 3000, hp: 2500, factor: 1.15, quote: 'Đôi cánh băng hà dưới vầng cực quang.' },
+  { id: 'd16', set: 'D', name: 'Mèo Lồng', title: 'Giai đoạn 1', stage: 1, r: 'C', el: 'shadow', atk: 900, hp: 1100, factor: 1.05, quote: 'Mèo đen nhỏ xách đèn lồng trên đuôi.' },
+  { id: 'd17', set: 'D', name: 'Miêu Đăng', title: 'Giai đoạn 2 · tiến hoá từ Mèo Lồng', stage: 2, r: 'U', el: 'shadow', atk: 1600, hp: 1500, factor: 1.0, quote: 'Ba chiếc đèn lồng xoay quanh thân.' },
+  { id: 'd18', set: 'D', name: 'Dạ Miêu Quỷ Vương', title: 'Giai đoạn 3 · tiến hoá từ Miêu Đăng', stage: 3, r: 'SR', el: 'shadow', atk: 3000, hp: 2500, factor: 1.15, quote: 'Vua mèo đêm với chín đèn lồng ma.' },
+  { id: 'd19', set: 'D', name: 'Tê Giác Thạch Anh', title: 'Linh thú', r: 'U', el: 'light', atk: 2000, hp: 2400, factor: 1.05, quote: 'Sừng pha lê sáng lên khi gặp kẻ xấu.' },
+  { id: 'd20', set: 'D', name: 'Hươu Mây', title: 'Linh thú', r: 'R', el: 'light', atk: 2200, hp: 2200, factor: 1.05, quote: 'Sừng là mây trôi, bước đi để lại cầu vồng.' },
+  { id: 'd21', set: 'D', name: 'Rái Cá Sen', title: 'Linh thú', r: 'C', el: 'water', atk: 1100, hp: 1200, factor: 1.05, quote: 'Đội lá sen làm mũ, đuôi là dòng suối.' },
+  { id: 'd22', set: 'D', name: 'Cáo Lá Tre', title: 'Linh thú', r: 'U', el: 'nature', atk: 1800, hp: 1400, factor: 1.05, quote: 'Đuôi như ngọn bút, vẽ mực khắp rừng tre.' },
+  { id: 'ds1', set: 'D', name: 'Phượng Hoàng', title: 'Hừng Đông · Huyền thoại', r: 'SEC', el: 'fire', atk: 3800, hp: 3200, factor: 1.1, quote: 'Mỗi bình minh là một lần tái sinh.', full: true },
+  { id: 'id1', set: 'D', kind: 'item', name: 'Bùa Than Hồng', title: 'Vật phẩm thuần thú', r: 'U', el: 'fire', atk: 400, hp: 200, factor: 1.0, quote: 'Linh thú Lửa +300 ATK.' },
+  { id: 'id2', set: 'D', kind: 'item', name: 'Vỏ Ngọc Trai', title: 'Vật phẩm thuần thú', r: 'U', el: 'water', atk: 100, hp: 500, factor: 1.0, quote: 'Linh thú Nước hồi 300 HP.' },
+  { id: 'id3', set: 'D', kind: 'item', name: 'Quả Mọng Sao', title: 'Vật phẩm thuần thú', r: 'C', el: 'nature', atk: 0, hp: 400, factor: 1.0, quote: 'Cho linh thú ăn: +400 HP.' },
+  { id: 'id4', set: 'D', kind: 'item', name: 'Chuông Sấm', title: 'Vật phẩm thuần thú', r: 'U', el: 'storm', atk: 350, hp: 150, factor: 1.0, quote: 'Đánh thức linh thú Sấm, tấn công trước.' },
+  { id: 'id5', set: 'D', kind: 'item', name: 'Đá Tuyết Tinh', title: 'Vật phẩm thuần thú', r: 'R', el: 'ice', atk: 300, hp: 400, factor: 1.0, quote: 'Tiến hoá ngay một linh thú Băng.' },
+  { id: 'id6', set: 'D', kind: 'item', name: 'Lồng Đèn Gọi Hồn', title: 'Vật phẩm thuần thú', r: 'R', el: 'shadow', atk: 450, hp: 250, factor: 1.0, quote: 'Gọi về một linh thú đã bị hạ.' },
+  { id: 'sd1', set: 'D', kind: 'scene', name: 'Đền Rừng Cổ', title: 'Bối cảnh', r: 'U', el: 'nature', atk: 0, hp: 0, factor: 1.0, quote: 'Linh thú Cỏ +200 HP mỗi lượt.' },
+  { id: 'sd2', set: 'D', kind: 'scene', name: 'Lò Rèn Núi Lửa', title: 'Bối cảnh', r: 'U', el: 'fire', atk: 0, hp: 0, factor: 1.0, quote: 'Linh thú Lửa +300 ATK.' },
+  { id: 'sd3', set: 'D', kind: 'scene', name: 'Hồ Hoa Đăng', title: 'Bối cảnh', r: 'R', el: 'water', atk: 0, hp: 0, factor: 1.0, quote: 'Mọi linh thú hồi 200 HP.' },
+  { id: 'sd4', set: 'D', kind: 'scene', name: 'Cao Nguyên Sấm', title: 'Bối cảnh', r: 'C', el: 'storm', atk: 0, hp: 0, factor: 1.0, quote: 'Linh thú Sấm tấn công 2 lần.' },
 ];
 const CARD_BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
 
@@ -130,6 +165,7 @@ const COLLECTIONS = {
   A: { id: 'A', name: 'Học Viện Tinh Tú', sub: 'Fantasy Academy', accent: '#b48cff', accent2: '#ffcf6a', bg: 'linear-gradient(135deg,#1b1240,#3a1d6e 55%,#120a2a)' },
   B: { id: 'B', name: 'Neon Ronin',       sub: 'Cyber City',      accent: '#ff3fbf', accent2: '#40f0ff', bg: 'linear-gradient(135deg,#0a0f24,#26104a 55%,#06121c)' },
   C: { id: 'C', name: 'Lễ Hội Biển',      sub: 'Summer Festival', accent: '#18a7b5', accent2: '#ff9a3c', bg: 'linear-gradient(135deg,#0b3a4a,#13788a 55%,#062633)' },
+  D: { id: 'D', name: 'Linh Thú',          sub: 'Spirit Beasts',  accent: '#4c9a4a', accent2: '#f0b840', bg: 'linear-gradient(135deg,#132a16,#2f6b2c 55%,#0e1f10)' },
 };
 
 // Mỗi loại pack có cách xếp thẻ cố định (slots theo thứ tự trong pack).
@@ -180,8 +216,24 @@ PACKS.C_sunset = {
   style: 'sunset',
 };
 
+PACKS.D_basic = {
+  id: 'D_basic', set: 'D', name: 'Booster Linh Thú', price: 65, cover: 'd03',
+  slots: ['C', 'C', 'U', 'C', 'U', 'RARE'],
+  layoutText: '6 thẻ · thẻ hiếm nằm CUỐI',
+  rareOdds: { R: 0.84, SR: 0.13, SEC: 0.03 },
+  style: 'forest',
+};
+PACKS.D_legend = {
+  id: 'D_legend', set: 'D', name: 'Booster Huyền Thoại', price: 150, cover: 'd18',
+  slots: ['C', 'HOLO', 'U', 'C'],
+  layoutText: '4 thẻ · chắc chắn SR+ ở lá 2',
+  rareOdds: { SR: 0.85, SEC: 0.15 },
+  style: 'gold',
+};
+
 const BOXES = {
   A_box: { id: 'A_box', set: 'A', name: 'Hộp Tinh Tú', pack: 'A_basic', count: 12, price: 600, guaranteeSR: 1, text: '12 Booster Tinh Tú · đảm bảo ≥1 SR' },
+  D_box: { id: 'D_box', set: 'D', name: 'Hộp Linh Thú', pack: 'D_basic', count: 10, price: 560, guaranteeSR: 1, text: '10 Booster Linh Thú · đảm bảo ≥1 SR' },
   C_box: { id: 'C_box', set: 'C', name: 'Hộp Biển Hè', pack: 'C_basic', count: 10, price: 600, guaranteeSR: 1, text: '10 Booster Biển Hè · đảm bảo ≥1 SR' },
   B_box: { id: 'B_box', set: 'B', name: 'Hộp Neon',    pack: 'B_basic', count: 10, price: 520, guaranteeSR: 1, text: '10 Booster Neon · đảm bảo ≥1 SR' },
 };

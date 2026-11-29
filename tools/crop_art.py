@@ -35,11 +35,21 @@ GRIDS = {
     'new2/n21.png': ['ic5', 'ic6', 'ic7', 'ic8'],
     'new2/n17.png': ['sa1', 'sa2', 'sa3', 'sa4'],   # bối cảnh fantasy
     'new2/n18.png': ['sc1', 'sc2', 'sc3', 'sc4'],   # bối cảnh mùa hè
+    # đợt 3 – bộ Linh Thú (art_src/new3)
+    'new3/m02.png': ['d01', 'd02', 'd03', 'id1'],   # dòng Lửa
+    'new3/m03.png': ['d04', 'd05', 'd06', 'id2'],   # dòng Nước
+    'new3/m01.png': ['d07', 'd08', 'd09', 'id3'],   # dòng Cỏ
+    'new3/m04.png': ['d10', 'd11', 'd12', 'id4'],   # dòng Sấm
+    'new3/m05.png': ['d13', 'd14', 'd15', 'id5'],   # dòng Băng
+    'new3/m06.png': ['d16', 'd17', 'd18', 'id6'],   # dòng Bóng đêm
+    'new3/m07.png': ['d19', 'd20', 'd21', 'd22'],   # linh thú đơn
+    'new3/m08.png': ['sd1', 'sd2', 'sd3', 'sd4'],   # bối cảnh
 }
 SECRETS = {
     'SEC_lyra.png': 'as1', 'SEC_seraphine.png': 'as2',
     'SEC_akane.png': 'bs1', 'SEC_yuki.png': 'bs2',
     'new2/n13.png': 'as3', 'new2/n14.png': 'bs3', 'new2/n15.png': 'cs1', 'new2/n19.png': 'cs2',
+    'new3/m09.png': 'ds1',
 }
 CARD_PX = 640
 

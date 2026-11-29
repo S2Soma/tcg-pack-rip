@@ -252,6 +252,7 @@ const PACK_STYLE = {
   neon:   { stops: ['#12082e', '#ff3fbf', '#40f0ff', '#ff3fbf', '#12082e'], acc: '#40f0ff', back: ['#110a28', '#2a0f48'] },
   cyan:   { stops: ['#032a3a', '#40f0ff', '#e8ffff', '#3a6bff', '#071240'], acc: '#e8ffff', back: ['#06243a', '#0a3f60'] },
   mono:   { stops: ['#1d2127', '#5b6672', '#e9edf2', '#7d8894', '#1a1d22'], acc: '#e9edf2', back: ['#20252b', '#3a424b'] },
+  forest: { stops: ['#10301a', '#3f8f3a', '#f3d77a', '#2f7a38', '#0c2412'], acc: '#f3d77a', back: ['#12301a', '#24552a'] },
   summer: { stops: ['#0a6f86', '#22c3d6', '#fff2c4', '#2bb3c7', '#075569'], acc: '#ffe27a', back: ['#075569', '#0d8aa0'] },
   sunset: { stops: ['#5a1840', '#ff6a3d', '#ffd27a', '#ff4f7a', '#3a1032'], acc: '#fff0c8', back: ['#4a1436', '#8a2a3c'] },
 };

@@ -7,7 +7,7 @@ Toàn bộ là HTML/CSS/JS thuần: **không thư viện ngoài, không CDN, kh�
 Dữ liệu lưu trong `localStorage` của trình duyệt (nút ↺ để chơi lại).
 
 ## Tính năng
-- **3 bộ sưu tập, 88 lá**: Học Viện Tinh Tú (38 lá), Neon Ronin (24 lá), Lễ Hội Biển (26 lá). Ba loại thẻ: Nhân vật, Trang bị, Bối cảnh. Độ hiếm C / U / R / SR (holo) / SEC (full-art vàng).
+- **4 bộ sưu tập, 121 lá**: Học Viện Tinh Tú (38 lá), Neon Ronin (24 lá), Lễ Hội Biển (26 lá), Linh Thú (33 lá – sinh vật tiến hoá 3 giai đoạn). Ba loại thẻ: Nhân vật, Trang bị, Bối cảnh. Độ hiếm C / U / R / SR (holo) / SEC (full-art vàng).
 - **Pack lẻ & hộp**: mỗi loại pack có cách xếp thẻ cố định
   - Booster Tinh Tú / Booster Neon: 6 thẻ, thẻ hiếm ở **cuối**
   - Booster Hoàng Kim: 5 thẻ, thẻ hiếm ở **giữa** (lá 3)

@@ -11,7 +11,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COVERS = ['a01', 'a02', 'b01', 'b02', 'c01', 'c08']
+COVERS = ['a01', 'a02', 'b01', 'b02', 'c01', 'c08', 'd03', 'd18']
 SIZE = 384
 
 
