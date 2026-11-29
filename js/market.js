@@ -302,7 +302,7 @@ const Social = {
       State.stats.sold += o.qty; State.stats.earned += total;
       Sound.coin();
       addMoney(total, `Bán ${o.qty}× ${CARD_BY_ID[it.cid].name} cho ${c.by.name}: ${total} xu`);
-      this.addComment(p, { id: uid(), t: Date.now(), by: 'sys', kind: 'sys', text: `Đã chốt đơn với ${c.by.name}: ${o.qty} × ${CARD_BY_ID[it.cid].name} = ${fmt(total)} xu` });
+      this.addComment(p, { id: uid(), t: Date.now(), by: 'sys', kind: 'sys', replyTo: c.id, text: `Đã chốt đơn với ${c.by.name}: ${o.qty} × ${CARD_BY_ID[it.cid].name} = ${fmt(total)} xu` });
       setTimeout(() => this.addComment(p, { id: uid(), t: Date.now(), by: c.by, kind: 'chat', text: pick(L.thanks), replyTo: c.id }), 1500);
     } else if (c.kind === 'trade') {
       if (it.left < 1) return toast('Lá này đã hết.', 'warn');
@@ -316,7 +316,7 @@ const Social = {
       c.status = 'done';
       if (o.cash) addMoney(o.cash);
       Sound.rare();
-      this.addComment(p, { id: uid(), t: Date.now(), by: 'sys', kind: 'sys', text: `Đã đổi 1 ${CARD_BY_ID[it.cid].name} lấy ${CARD_BY_ID[o.card].name} với ${c.by.name}${o.cash ? ` (${o.cash > 0 ? '+' : ''}${o.cash} xu)` : ''}` });
+      this.addComment(p, { id: uid(), t: Date.now(), by: 'sys', kind: 'sys', replyTo: c.id, text: `Đã đổi 1 ${CARD_BY_ID[it.cid].name} lấy ${CARD_BY_ID[o.card].name} với ${c.by.name}${o.cash ? ` (${o.cash > 0 ? '+' : ''}${o.cash} xu)` : ''}` });
       pushLog(`Đổi ${CARD_BY_ID[it.cid].name} lấy ${CARD_BY_ID[o.card].name} với ${c.by.name}`);
     } else if (c.kind === 'sell') {
       this.buy(p, o.idx, o.price, c);
@@ -346,8 +346,9 @@ const Social = {
     if (dealComment) { dealComment.status = 'done'; Feed.refreshComment(p, dealComment); }
     Sound.coin(); updateHUD();
     pushLog(`Mua ${CARD_BY_ID[it.cid].name} của ${p.by.name}: ${price} xu`);
-    this.addComment(p, { id: uid(), t: Date.now(), by: 'sys', kind: 'sys', text: `Bạn đã mua 1 × ${CARD_BY_ID[it.cid].name} giá ${fmt(price)} xu` });
-    setTimeout(() => this.addComment(p, { id: uid(), t: Date.now(), by: p.by, kind: 'chat', text: pick(L.sellerThanks) }), 1200);
+    const sys = { id: uid(), t: Date.now(), by: 'sys', kind: 'sys', replyTo: dealComment ? dealComment.id : null, text: `Bạn đã mua 1 × ${CARD_BY_ID[it.cid].name} giá ${fmt(price)} xu` };
+    this.addComment(p, sys);
+    setTimeout(() => this.addComment(p, { id: uid(), t: Date.now(), by: p.by, kind: 'chat', text: pick(L.sellerThanks), replyTo: sys.id }), 1200);
     if (p.items.every(i => i.left <= 0)) { p.ended = true; p.soldOut = true; }
     Feed.refreshPost(p);
     save();
@@ -410,7 +411,7 @@ const Feed = {
       <div class="p-comments">
         <div class="c-preview"></div>
         <div class="c-list"></div>
-        <form class="c-form" autocomplete="off"><span class="av me sm">B</span><div class="c-input-wrap"><div class="c-replying" hidden></div><input class="c-input" maxlength="200" placeholder="Viết bình luận…"></div><button class="c-send" aria-label="Gửi">${ICONS.send}</button></form>
+        <form class="c-form" autocomplete="off"><span class="av me sm">B</span><div class="c-input-wrap"><input class="c-input" maxlength="200" placeholder="Viết bình luận…"></div><button class="c-send" aria-label="Gửi">${ICONS.send}</button></form>
       </div>`;
     this.fillItems(el, p);
     this.fillState(el, p);
@@ -424,6 +425,8 @@ const Feed = {
       if (t.closest('.pa-cmt') || t.closest('.c-more')) { this.setOpen(p, true); $('.c-input', el).focus(); return; }
       const buyB = t.closest('[data-buy]'); if (buyB) return Social.buy(p, +buyB.dataset.buy, p.items[+buyB.dataset.buy].price);
       const act = t.closest('[data-act]');
+      const more = t.closest('.more-replies');
+      if (more) { this.expanded.add(more.dataset.root); const th = more.closest('.thread'); const root = p.comments.find(x => x.id === more.dataset.root); if (th && root) keepScroll(el, () => th.replaceWith(this.threadEl(p, root))); return; }
       if (act) {
         const c = p.comments.find(x => x.id === act.closest('.cmt').dataset.id);
         if (!c) return;
@@ -439,12 +442,10 @@ const Feed = {
       e.preventDefault();
       const inp = $('.c-input', el), text = inp.value;
       if (!text.trim()) return;
-      const rt = el._replyTo ? p.comments.find(x => x.id === el._replyTo) : null;
-      inp.value = ''; this.clearReply(el);
+      inp.value = '';
       if (!p.open) this.setOpen(p, true);
-      Social.playerComment(p, text, rt);
+      Social.playerComment(p, text, null);
     });
-    $('.c-replying', el).addEventListener('click', () => this.clearReply(el));
     return el;
   },
   fillItems(el, p) {
@@ -476,20 +477,45 @@ const Feed = {
   },
   el(p) { const r = this.root(); return r && r.querySelector(`.post[data-id="${p.id}"]`); },
 
-  // thứ tự: đề nghị mua/đổi đang mở lên đầu, sau đó theo thời gian
-  sorted(p) {
-    const deal = c => (c.kind === 'buy' || c.kind === 'trade' || c.kind === 'sell') && c.status === 'open';
-    return [...p.comments.filter(deal).sort((a, b) => b.t - a.t), ...p.comments.filter(c => !deal(c))];
+  // ----- luồng bình luận kiểu mạng xã hội: bình luận gốc + trả lời thụt vào bên dưới -----
+  expanded: new Set(),
+  isDeal(c) { return (c.kind === 'buy' || c.kind === 'trade' || c.kind === 'sell') && c.status === 'open'; },
+  rootOf(p, c) {
+    let cur = c;
+    for (let i = 0; i < 12 && cur.replyTo; i++) { const par = p.comments.find(x => x.id === cur.replyTo); if (!par) break; cur = par; }
+    return cur;
+  },
+  // gốc: đề nghị mua/đổi đang mở lên đầu (mới nhất trước), còn lại theo thời gian
+  roots(p) {
+    const roots = p.comments.filter(c => this.rootOf(p, c) === c);
+    return [...roots.filter(c => this.isDeal(c)).sort((a, b) => b.t - a.t), ...roots.filter(c => !this.isDeal(c))];
+  },
+  repliesOf(p, root) { return p.comments.filter(c => c !== root && this.rootOf(p, c) === root).sort((a, b) => a.t - b.t); },
+  threadEl(p, root) {
+    const th = document.createElement('div');
+    th.className = 'thread'; th.dataset.root = root.id;
+    th.appendChild(this.cmtEl(p, root));
+    const reps = this.repliesOf(p, root);
+    const box = document.createElement('div');
+    box.className = 'replies';
+    let show = reps;
+    if (reps.length > 3 && !this.expanded.has(root.id)) {
+      show = reps.slice(-2);
+      box.insertAdjacentHTML('beforeend', `<button class="more-replies" data-root="${root.id}">${ICONS.reply}<span>Xem thêm ${reps.length - 2} phản hồi</span></button>`);
+    }
+    show.forEach(c => box.appendChild(this.cmtEl(p, c, false, root)));
+    th.appendChild(box);
+    return th;
   },
   fillComments(el, p) {
     const list = $('.c-list', el), prev = $('.c-preview', el);
     list.innerHTML = ''; prev.innerHTML = '';
     if (p.open) {
-      this.sorted(p).forEach(c => list.appendChild(this.cmtEl(p, c)));
+      this.roots(p).forEach(r => list.appendChild(this.threadEl(p, r)));
       if (p.by === 'me') { p.unread = 0; updateHUD(); }
     } else {
-      const top = this.sorted(p).slice(0, 1);
-      top.forEach(c => prev.appendChild(this.cmtEl(p, c, true)));
+      const top = this.roots(p)[0];
+      if (top) prev.appendChild(this.cmtEl(p, top, true));
       const n = p.comments.filter(c => c.kind !== 'sys').length;
       if (n > 1) prev.insertAdjacentHTML('beforeend', `<button class="c-more">Xem tất cả ${n} bình luận${p.unread ? ` · <b>${p.unread} đề nghị mới</b>` : ''}</button>`);
     }
@@ -500,14 +526,18 @@ const Feed = {
     el.classList.toggle('open', open);
     keepScroll(el, () => this.fillComments(el, p));
   },
-  cmtEl(p, c, compact) {
+  cmtEl(p, c, compact, root) {
     const d = document.createElement('div');
     d.dataset.id = c.id;
     const deal = c.kind === 'buy' || c.kind === 'trade' || c.kind === 'sell';
-    d.className = `cmt k-${c.kind}${deal ? ' deal s-' + c.status : ''}${c.by === 'me' ? ' mine' : ''}${compact ? ' compact' : ''}`;
+    const isReply = !!root || (!compact && this.rootOf(p, c) !== c);
+    d.className = `cmt k-${c.kind}${deal ? ' deal s-' + c.status : ''}${c.by === 'me' ? ' mine' : ''}${compact ? ' compact' : ''}${isReply ? ' reply' : ''}`;
     if (c.kind === 'sys') { d.innerHTML = `<div class="sys">${ICONS.check}<span>${esc(c.text)}</span></div>`; return d; }
     const who = c.by === 'me' ? '<span class="av me sm">B</span>' : `<span class="av sm" style="--h:${c.by.hue}">${esc(c.by.name[0])}</span>`;
-    const re = c.replyTo ? p.comments.find(x => x.id === c.replyTo) : null;
+    // trả lời một phản hồi (không phải bình luận gốc) thì hiện @tên như Facebook
+    const par = c.replyTo ? p.comments.find(x => x.id === c.replyTo) : null;
+    const rt = isReply ? (root || this.rootOf(p, c)) : null;
+    const mention = par && par !== rt && par.by !== 'sys' ? `<span class="c-mention">@${esc(nameOf(par.by))}</span> ` : '';
     let dealBox = '';
     if (deal) {
       const o = c.offer, it = p.items[o.idx], card = CARD_BY_ID[it.cid];
@@ -521,40 +551,66 @@ const Feed = {
         : '';
       dealBox = `<div class="deal-box"><div class="deal-line">${line}</div>${st ? `<span class="deal-st">${st}</span>` : ''}${btns ? `<div class="deal-btns">${btns}</div>` : ''}</div>`;
     }
-    d.innerHTML = `${who}<div class="c-body"><div class="bubble"><b class="c-name">${esc(nameOf(c.by))}</b>${re ? `<span class="c-re">↪ ${esc(nameOf(re.by))}</span>` : ''}<p>${esc(c.text)}</p>${dealBox}</div>
-      ${compact ? '' : `<div class="c-meta"><time data-t="${c.t}">${ago(c.t)}</time>${c.by !== 'me' ? '<button data-act="reply">Trả lời</button>' : ''}</div>`}</div>`;
+    d.innerHTML = `${who}<div class="c-body"><div class="bubble"><b class="c-name">${esc(nameOf(c.by))}</b><p>${mention}${esc(c.text)}</p>${dealBox}</div>
+      ${compact ? '' : `<div class="c-meta"><time data-t="${c.t}">${ago(c.t)}</time><button data-act="reply">Trả lời</button></div>`}</div>`;
     return d;
   },
+  // ô trả lời hiện ngay dưới luồng của bình luận đó (như Facebook)
   replyTo(el, p, c) {
     if (!p.open) this.setOpen(p, true);
-    el._replyTo = c.id;
-    const r = $('.c-replying', el);
-    r.hidden = false; r.innerHTML = `Đang trả lời <b>${esc(nameOf(c.by))}</b> · bấm để huỷ`;
-    const inp = $('.c-input', el);
-    inp.placeholder = c.kind === 'buy' ? 'Nhập giá bạn muốn (vd: 80) hoặc trả lời…' : 'Trả lời…';
+    const root = this.rootOf(p, c);
+    const th = el.querySelector(`.thread[data-root="${root.id}"]`);
+    if (!th) return;
+    el.querySelectorAll('.r-form').forEach(f => f.remove());
+    const f = document.createElement('form');
+    f.className = 'r-form'; f.autocomplete = 'off';
+    const who = c.by === 'me' ? '' : nameOf(c.by);
+    f.innerHTML = `<span class="av me sm">B</span><div class="c-input-wrap"><div class="r-to">Trả lời <b>${esc(nameOf(c.by))}</b> <button type="button" class="r-cancel">Huỷ</button></div>
+      <input class="c-input" maxlength="200" placeholder="${c.kind === 'buy' ? 'Nhập giá bạn muốn (vd: 80) hoặc trả lời…' : 'Viết phản hồi…'}"></div><button class="c-send" aria-label="Gửi">${ICONS.send}</button>`;
+    $('.replies', th).appendChild(f);
+    const inp = $('input', f);
     inp.focus({ preventScroll: true });
+    f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('.r-cancel', f).onclick = () => f.remove();
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const text = inp.value.trim(); if (!text) return;
+      f.remove();
+      Social.playerComment(p, text, c);
+    });
+    void who;
   },
-  clearReply(el) { el._replyTo = null; const r = $('.c-replying', el); r.hidden = true; $('.c-input', el).placeholder = 'Viết bình luận…'; },
 
   // ----- cập nhật trực tiếp -----
   commentAdded(p, c) {
     const el = this.el(p); if (!el) return;
     this.updateStats(p, el);
-    const deal = (c.kind === 'buy' || c.kind === 'trade' || c.kind === 'sell') && c.status === 'open';
-    if (p.open) {
-      const list = $('.c-list', el), node = this.cmtEl(p, c);
-      node.classList.add('fresh');
-      keepScroll(el, () => {
-        if (deal) list.insertBefore(node, list.firstChild); // đề nghị mua/đổi hiện lên đầu
-        else list.appendChild(node);
-      });
-      if (p.by === 'me' && c.by !== 'me') { p.unread = 0; updateHUD(); }
-    } else keepScroll(el, () => this.fillComments(el, p));
+    if (!p.open) { keepScroll(el, () => this.fillComments(el, p)); return; }
+    const list = $('.c-list', el);
+    const root = this.rootOf(p, c);
+    keepScroll(el, () => {
+      if (root === c) {
+        const th = this.threadEl(p, c);
+        th.firstChild.classList.add('fresh');
+        if (this.isDeal(c)) list.insertBefore(th, list.firstChild); // đề nghị mua/đổi hiện lên đầu
+        else list.appendChild(th);
+      } else {
+        const th = list.querySelector(`.thread[data-root="${root.id}"]`);
+        if (!th) { this.fillComments(el, p); return; }
+        const node = this.cmtEl(p, c, false, root);
+        node.classList.add('fresh');
+        const box = $('.replies', th), form = $('.r-form', box);
+        if (form) box.insertBefore(node, form); else box.appendChild(node);
+      }
+    });
+    if (p.by === 'me' && c.by !== 'me') { p.unread = 0; updateHUD(); }
   },
   refreshComment(p, c) {
     const el = this.el(p); if (!el) return;
     const old = el.querySelector(`.cmt[data-id="${c.id}"]`);
-    if (old) keepScroll(el, () => old.replaceWith(this.cmtEl(p, c, old.classList.contains('compact'))));
+    if (!old) return;
+    const root = this.rootOf(p, c);
+    keepScroll(el, () => old.replaceWith(this.cmtEl(p, c, old.classList.contains('compact'), root !== c ? root : undefined)));
   },
   refreshPost(p) {
     const el = this.el(p); if (!el) return;
