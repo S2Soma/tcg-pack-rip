@@ -138,7 +138,7 @@ function cardEl(inst, opts = {}) {
   const R = RARITY[c.r];
   const E = ELEMENTS[c.el];
   const wrap = document.createElement('div');
-  wrap.className = `card r-${c.r} set-${c.set} ${opts.size ? 'sz-' + opts.size : ''} ${c.full ? 'full' : ''} ${inst.cut ? 'is-cut' : ''}`;
+  wrap.className = `card r-${c.r} set-${c.set} k-${c.kind || 'char'} ${opts.size ? 'sz-' + opts.size : ''} ${c.full ? 'full' : ''} ${inst.cut ? 'is-cut' : ''}`;
   wrap.dataset.uid = inst.uid || '';
   const art = `assets/cards/${c.id}.webp`;
   const stars = '★'.repeat(R.order + 1);
@@ -154,7 +154,9 @@ function cardEl(inst, opts = {}) {
       <div class="info">
         <div class="ttl">${esc(c.title)}</div>
         <div class="qt">“${esc(c.quote)}”</div>
-        <div class="st"><span>ATK <b>${c.atk}</b></span><span class="stars">${stars}</span><span>HP <b>${c.hp}</b></span></div>
+        <div class="st">${c.kind === 'item' ? `<span>ATK <b>+${c.atk}</b></span><span class="stars">${stars}</span><span>HP <b>+${c.hp}</b></span>`
+          : c.kind === 'scene' ? `<span class="kind-lb">Bối cảnh</span><span class="stars">${stars}</span>`
+          : `<span>ATK <b>${c.atk}</b></span><span class="stars">${stars}</span><span>HP <b>${c.hp}</b></span>`}</div>
         <div class="foot"><span>${COLLECTIONS[c.set].name}</span><span>${c.id.toUpperCase()}</span></div>
       </div>
       <div class="holo"></div>
